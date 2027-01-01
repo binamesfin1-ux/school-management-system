@@ -120,6 +120,49 @@ function percentText(value) {
   return `${n.toFixed(1)}%`;
 }
 
+// Pass rates below 80% are worth reviewing; below 50% is critical. The same
+// thresholds drive table chips, meters and the insight rank cards so the colour
+// always means the same thing across the panel.
+const PRIORITY_PASS_RATE_CEILING = 80;
+
+function passRateTone(value) {
+  if (value === null || value === undefined) return 'gray';
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 'gray';
+  if (n >= 80) return 'green';
+  if (n >= 50) return 'amber';
+  return 'red';
+}
+
+function passRateLevel(value) {
+  const tone = passRateTone(value);
+  if (tone === 'green') return 'On track';
+  if (tone === 'amber') return 'Needs attention';
+  if (tone === 'red') return 'Critical';
+  return 'No data';
+}
+
+function insightMeta(row) {
+  const parts = [];
+  if (row?.subject) parts.push(row.subject);
+  if (row?.gradeLevel !== null && row?.gradeLevel !== undefined && row?.gradeLevel !== '') {
+    parts.push(`Grade ${row.gradeLevel}`);
+  }
+  parts.push(`${Number(row?.submittedCount || 0)} submitted`);
+  return parts.join(' · ');
+}
+
+function insightGapText(row) {
+  const total = Number(row?.submittedCount || 0);
+  if (total <= 0) return '';
+  const rate = Number(row?.passRate || 0);
+  const failed = row?.failedCount != null
+    ? Number(row.failedCount)
+    : Math.max(0, total - Math.round((total * rate) / 100));
+  if (!Number.isFinite(failed) || failed <= 0) return '';
+  return `${failed} of ${total} below pass mark`;
+}
+
 function issueSeverityLabel(severity) {
   if (severity === 'high') return 'High';
   if (severity === 'medium') return 'Medium';
@@ -747,10 +790,14 @@ export default function ExamOversight() {
   }, [insightRows]);
 
   const highestInsight = useMemo(() => [...insightSummary.withSubs]
-    .sort((a, b) => Number(b.passRate || 0) - Number(a.passRate || 0))
+    .filter((row) => row.passRate != null)
+    .sort((a, b) => Number(b.passRate) - Number(a.passRate)
+      || Number(b.submittedCount || 0) - Number(a.submittedCount || 0))
     .slice(0, 5), [insightSummary.withSubs]);
-  const lowestInsight = useMemo(() => [...insightSummary.withSubs]
-    .sort((a, b) => Number(a.passRate || 0) - Number(b.passRate || 0))
+  const priorityInsight = useMemo(() => [...insightSummary.withSubs]
+    .filter((row) => row.passRate != null && Number(row.passRate) < PRIORITY_PASS_RATE_CEILING)
+    .sort((a, b) => Number(a.passRate) - Number(b.passRate)
+      || Number(b.submittedCount || 0) - Number(a.submittedCount || 0))
     .slice(0, 5), [insightSummary.withSubs]);
 
   const shiftCalendarMonth = (delta) => {
@@ -1733,7 +1780,7 @@ export default function ExamOversight() {
                   <tbody>
                     {insightRows.map((row, idx) => {
                       const rate = row.passRate == null ? null : Number(row.passRate);
-                      const rateTone = rate == null ? 'gray' : rate >= 80 ? 'green' : rate >= 50 ? 'amber' : 'red';
+                      const rateTone = passRateTone(rate);
                       return (
                         <tr key={row.examId || idx}>
                           <td>
@@ -1772,7 +1819,7 @@ export default function ExamOversight() {
               </div>
 
               <div className="exo-insight-rank-grid">
-                <article className="exo-card">
+                <article className="exo-card" aria-label="Highest pass rate">
                   <header className="exo-card__head">
                     <div>
                       <h3 className="exo-card__title">Highest pass rate</h3>
@@ -1783,17 +1830,24 @@ export default function ExamOversight() {
                     {highestInsight.length === 0 && <div className="exo-empty-inline">No graded submissions yet.</div>}
                     {highestInsight.map((row, idx) => {
                       const rate = Number(row.passRate || 0);
+                      const tone = passRateTone(rate);
                       return (
-                        <div className="exo-rank-item" key={row.examId || idx}>
-                          <span className="exo-rank-no">{idx + 1}</span>
+                        <div className={`exo-rank-item exo-rank-item--${tone}`} key={row.examId || idx}>
+                          <span className={`exo-rank-no exo-rank-no--${tone}`}>{idx + 1}</span>
                           <div className="exo-rank-copy">
                             <div className="exo-rank-top">
                               <strong>{row.title}</strong>
-                              <span className="exo-rank-rate exo-rank-rate--good">{percentText(row.passRate)}</span>
+                              <span className={`exo-rank-rate exo-rank-rate--${tone}`}>{percentText(row.passRate)}</span>
                             </div>
-                            <span className="exo-list-sub">Grade {row.gradeLevel} · {row.submittedCount} submitted</span>
+                            <div className="exo-rank-meta">
+                              <span className={`exo-rank-flag exo-rank-flag--${tone}`}>{passRateLevel(rate)}</span>
+                              <span className="exo-rank-meta__text">{insightMeta(row)}</span>
+                            </div>
                             <div className="exo-meter exo-meter--wide" aria-hidden="true">
-                              <span className="exo-meter__fill--green" style={{ width: `${Math.max(0, Math.min(100, rate))}%` }} />
+                              <span
+                                className={`exo-meter__fill--${tone}`}
+                                style={{ width: `${Math.max(0, Math.min(100, rate))}%` }}
+                              />
                             </div>
                           </div>
                         </div>
@@ -1801,29 +1855,41 @@ export default function ExamOversight() {
                     })}
                   </div>
                 </article>
-                <article className="exo-card">
+                <article className="exo-card" aria-label="Priority support">
                   <header className="exo-card__head">
                     <div>
                       <h3 className="exo-card__title">Priority support</h3>
-                      <p className="exo-card__sub">Lowest pass-rate papers to review first</p>
+                      <p className="exo-card__sub">
+                        Papers below {PRIORITY_PASS_RATE_CEILING}% pass rate to review first
+                      </p>
                     </div>
                   </header>
                   <div className="exo-rank-list">
-                    {lowestInsight.length === 0 && <div className="exo-empty-inline">No graded submissions yet.</div>}
-                    {lowestInsight.map((row, idx) => {
+                    {priorityInsight.length === 0 && (
+                      <div className="exo-empty-inline">
+                        No papers below {PRIORITY_PASS_RATE_CEILING}% pass rate — nothing urgent to review.
+                      </div>
+                    )}
+                    {priorityInsight.map((row, idx) => {
                       const rate = Number(row.passRate || 0);
+                      const tone = passRateTone(rate);
+                      const detail = insightGapText(row);
                       return (
-                        <div className="exo-rank-item" key={row.examId || idx}>
-                          <span className="exo-rank-no exo-rank-no--risk">{idx + 1}</span>
+                        <div className={`exo-rank-item exo-rank-item--${tone}`} key={row.examId || idx}>
+                          <span className={`exo-rank-no exo-rank-no--${tone}`}>{idx + 1}</span>
                           <div className="exo-rank-copy">
                             <div className="exo-rank-top">
                               <strong>{row.title}</strong>
-                              <span className="exo-rank-rate exo-rank-rate--risk">{percentText(row.passRate)}</span>
+                              <span className={`exo-rank-rate exo-rank-rate--${tone}`}>{percentText(row.passRate)}</span>
                             </div>
-                            <span className="exo-list-sub">Grade {row.gradeLevel} · {row.submittedCount} submitted</span>
+                            <div className="exo-rank-meta">
+                              <span className={`exo-rank-flag exo-rank-flag--${tone}`}>{passRateLevel(rate)}</span>
+                              <span className="exo-rank-meta__text">{insightMeta(row)}</span>
+                            </div>
+                            {detail && <span className="exo-rank-detail">{detail}</span>}
                             <div className="exo-meter exo-meter--wide" aria-hidden="true">
                               <span
-                                className={rate >= 50 ? 'exo-meter__fill--amber' : 'exo-meter__fill--red'}
+                                className={`exo-meter__fill--${tone}`}
                                 style={{ width: `${Math.max(0, Math.min(100, rate))}%` }}
                               />
                             </div>

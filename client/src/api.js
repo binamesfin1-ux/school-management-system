@@ -34,7 +34,37 @@ function workspaceScope() {
   return seg === 'academics' || seg === 'registrar' ? seg : '';
 }
 
+function storedToken() {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem('token') || '';
+  } catch {
+    return '';
+  }
+}
+
+// Cross-origin deployments (for example a Vercel frontend calling a Render API)
+// do not receive the SameSite=Lax auth cookie on XHR/fetch, so a page refresh
+// cannot restore the session from the cookie alone. Mirror the JWT saved at
+// login into Authorization; the API reads the cookie first and falls back to
+// this bearer token, keeping reloads signed in on both same-origin and split
+// deployments.
 api.interceptors.request.use((config) => {
+  const token = storedToken();
+  if (token) {
+    config.headers = config.headers || {};
+    const hasAuth = typeof config.headers.get === 'function'
+      ? Boolean(config.headers.get('Authorization'))
+      : Boolean(config.headers.Authorization);
+    if (!hasAuth) {
+      if (typeof config.headers.set === 'function') {
+        config.headers.set('Authorization', `Bearer ${token}`);
+      } else {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+  }
+
   const scope = workspaceScope();
   if (scope) config.headers['X-Workspace'] = scope;
   else if (config.headers) delete config.headers['X-Workspace'];

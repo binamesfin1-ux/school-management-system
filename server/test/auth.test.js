@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, closeServer, request, login } = require('./helpers');
+const { startServer, closeServer, request, login, baseUrl } = require('./helpers');
 
 let ctx;
 
@@ -79,6 +79,21 @@ test('/auth/me reports the live must-change-password flag', async () => {
   await Student.updateOne(filter, { mustChangePassword: false });
   const cleared = await request('GET', '/api/auth/me', { cookie: s.cookie });
   assert.equal(cleared.data.session.must_change_password, false);
+});
+
+test('/auth/me restores a session from a bearer token without a cookie', async () => {
+  // Cross-origin frontends cannot send the SameSite=Lax cookie on XHR, so the
+  // Authorization header must be enough to restore the session after reload.
+  const d = await login('admin', { schoolId: ctx.seeded.schoolId });
+  const res = await fetch(`${baseUrl()}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${d.data.token}` }
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.loggedIn, true);
+  assert.equal(body.session.portal, 'admin');
+  assert.equal(body.session.school_id, ctx.seeded.schoolId);
+  assert.equal(body.session.role, 'admin');
 });
 
 test('login with wrong password is rejected', async () => {

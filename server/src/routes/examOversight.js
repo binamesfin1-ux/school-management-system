@@ -362,7 +362,7 @@ router.get('/insights', requirePermission(PERMISSIONS.EXAMS_VIEW), async (req, r
     let exams = await Exam.find(filter).lean();
     await applyScheduleBulk(exams);
     const examIds = exams.map(e => e._id);
-    const [questionCounts, submitted, results] = await Promise.all([
+    const [questionCounts, submitted, results, streamMap] = await Promise.all([
       ExamQuestion.aggregate([
         { $match: { examId: { $in: examIds } } },
         { $group: { _id: '$examId', count: { $sum: 1 } } }
@@ -371,7 +371,8 @@ router.get('/insights', requirePermission(PERMISSIONS.EXAMS_VIEW), async (req, r
       ExamSession.aggregate([
         { $match: { examId: { $in: examIds }, schoolId, status: 'submitted' } },
         { $group: { _id: '$examId', avgScore: { $avg: '$score' }, count: { $sum: 1 }, passed: { $sum: { $cond: [{ $gte: ['$score', 50] }, 1, 0] } } } }
-      ])
+      ]),
+      attachSubjectStreams(exams, schoolId)
     ]);
     const qMap = new Map(questionCounts.map(x => [String(x._id), x.count]));
     const rMap = new Map(results.map(x => [String(x._id), x]));
@@ -400,19 +401,33 @@ router.get('/insights', requirePermission(PERMISSIONS.EXAMS_VIEW), async (req, r
       const passed = scores.length
         ? scores.filter(score => score >= pm).length
         : (r ? r.passed : 0);
+      const subject = exam.subjectId ? streamMap.get(String(exam.subjectId)) : null;
       return {
         examId: exam._id,
         title: exam.title,
         gradeLevel: exam.gradeLevel,
+        subject: subject ? subject.name : '',
+        stream: subject ? subject.stream || '' : '',
         questionCount: qMap.get(String(exam._id)) || 0,
         submittedCount: count,
+        passedCount: passed,
+        failedCount: Math.max(0, count - passed),
         averageScore: r ? r.avgScore : null,
         passMark: pm,
         passRate: count ? (passed / count) * 100 : null
       };
     });
     examSummaries.sort((a, b) => (a.passRate == null ? -1 : b.passRate == null ? 1 : a.passRate - b.passRate));
-    res.json({ examSummaries, lowestPassRate: examSummaries.filter(x => x.submittedCount > 0).slice(0, 10), highestPassRate: [...examSummaries.filter(x => x.submittedCount > 0)].reverse().slice(0, 10) });
+    const scoredExams = examSummaries.filter(x => x.passRate != null && x.submittedCount > 0);
+    // "Priority support" is for papers that actually need intervention. Papers
+    // at or above the healthy 80% mark belong in "Highest pass rate" instead of
+    // being padded into a lowest-pass-rate list just because the list is short.
+    const PRIORITY_PASS_RATE_CEILING = 80;
+    res.json({
+      examSummaries,
+      lowestPassRate: scoredExams.filter(x => x.passRate < PRIORITY_PASS_RATE_CEILING).slice(0, 10),
+      highestPassRate: [...scoredExams].reverse().slice(0, 10)
+    });
   } catch (err) {
     console.error('[exam-oversight] insights error', err);
     res.status(500).json({ error: 'Server error' });

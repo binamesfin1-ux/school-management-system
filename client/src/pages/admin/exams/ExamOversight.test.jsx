@@ -156,24 +156,50 @@ beforeEach(() => {
       });
     }
     if (url === '/exam-oversight/insights') {
+      const physics = {
+        examId: 'exam-1',
+        title: 'Physics Midterm',
+        gradeLevel: 11,
+        subject: 'Physics',
+        questionCount: 5,
+        submittedCount: 2,
+        passedCount: 2,
+        failedCount: 0,
+        averageScore: 73.5,
+        passMark: 50,
+        passRate: 100
+      };
+      const chemistry = {
+        examId: 'exam-2',
+        title: 'Chemistry Quiz',
+        gradeLevel: 11,
+        subject: 'Chemistry',
+        questionCount: 5,
+        submittedCount: 4,
+        passedCount: 1,
+        failedCount: 3,
+        averageScore: 38,
+        passMark: 50,
+        passRate: 25
+      };
+      const biology = {
+        examId: 'exam-3',
+        title: 'Biology Test',
+        gradeLevel: 11,
+        subject: 'Biology',
+        questionCount: 5,
+        submittedCount: 5,
+        passedCount: 3,
+        failedCount: 2,
+        averageScore: 55,
+        passMark: 50,
+        passRate: 60
+      };
       return Promise.resolve({
         data: {
-          examSummaries: [{
-            examId: 'exam-1',
-            title: 'Physics Midterm',
-            gradeLevel: 11,
-            questionCount: 5,
-            submittedCount: 2,
-            averageScore: 73.5,
-            passMark: 50,
-            passRate: 100
-          }],
-          lowestPassRate: [{
-            examId: 'exam-1', title: 'Physics Midterm', gradeLevel: 11, submittedCount: 2, passRate: 100
-          }],
-          highestPassRate: [{
-            examId: 'exam-1', title: 'Physics Midterm', gradeLevel: 11, submittedCount: 2, passRate: 100
-          }]
+          examSummaries: [chemistry, physics, biology],
+          lowestPassRate: [chemistry, biology],
+          highestPassRate: [physics, biology, chemistry]
         }
       });
     }
@@ -387,8 +413,49 @@ describe('ExamOversight panels', () => {
     fireEvent.click(screen.getByRole('button', { name: /Assessment Insights/i }));
     const search = await screen.findByLabelText('Search assessment insights');
     fireEvent.change(search, { target: { value: 'Chemistry' } });
+    expect((await screen.findAllByText('Chemistry Quiz')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Physics Midterm')).toBeNull();
+    fireEvent.change(search, { target: { value: 'History' } });
     expect(await screen.findByText('No assessment data available')).toBeTruthy();
     fireEvent.change(search, { target: { value: 'Physics' } });
     expect(await screen.findByText('73.5%')).toBeTruthy();
+  });
+
+  it('keeps high-pass papers out of Priority support and colour-codes review levels', async () => {
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: /Assessment Insights/i }));
+    await screen.findByText('73.5%');
+
+    const priority = screen.getByText('Priority support').closest('article');
+    const highest = screen.getByText('Highest pass rate').closest('article');
+
+    // A 100% paper belongs in Highest pass rate, never in Priority support.
+    expect(within(priority).queryByText('Physics Midterm')).toBeNull();
+    expect(within(highest).getByText('Physics Midterm')).toBeTruthy();
+
+    // Only papers below the 80% healthy threshold are listed, lowest first.
+    const priorityItems = [...priority.querySelectorAll('.exo-rank-item')];
+    expect(priorityItems).toHaveLength(2);
+    expect(priorityItems.map((item) => item.querySelector('strong')?.textContent))
+      .toEqual(['Chemistry Quiz', 'Biology Test']);
+
+    // The card gives subject context, severity and how many students missed the pass mark.
+    const chemistry = within(priority).getByText('Chemistry Quiz').closest('.exo-rank-item');
+    expect(within(chemistry).getByText('Chemistry · Grade 11 · 4 submitted')).toBeTruthy();
+    expect(within(chemistry).getByText('3 of 4 below pass mark')).toBeTruthy();
+    expect(within(chemistry).getByText('Critical').className).toContain('exo-rank-flag--red');
+    expect(within(chemistry).getByText('25.0%').className).toContain('exo-rank-rate--red');
+    expect(within(chemistry).queryByText('Needs attention')).toBeNull();
+
+    const biology = within(priority).getByText('Biology Test').closest('.exo-rank-item');
+    expect(within(biology).getByText('Biology · Grade 11 · 5 submitted')).toBeTruthy();
+    expect(within(biology).getByText('2 of 5 below pass mark')).toBeTruthy();
+    expect(within(biology).getByText('Needs attention').className).toContain('exo-rank-flag--amber');
+    expect(within(biology).getByText('60.0%').className).toContain('exo-rank-rate--amber');
+
+    const physics = within(highest).getByText('Physics Midterm').closest('.exo-rank-item');
+    expect(within(physics).getByText('On track').className).toContain('exo-rank-flag--green');
+    expect(within(physics).getByText('100.0%').className).toContain('exo-rank-rate--green');
   });
 });
