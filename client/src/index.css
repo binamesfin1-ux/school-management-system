@@ -133,7 +133,7 @@
 html { scroll-behavior:smooth; }
 body {
   background:var(--bg-base);
-  background-image:radial-gradient(circle at top right, var(--bg-glow), var(--bg-base));
+  background-image:radial-gradient(900px 560px at 88% -12%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 62%);
   background-attachment:fixed;
   min-height:100vh;
   color:var(--text-main);
@@ -229,12 +229,14 @@ select option { background:var(--surface-navy); color:var(--text-main); }
   box-shadow:0 1px 2px rgba(0,0,0,.12);
   transition:transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease;
 }
-.btn:hover { transform:translateY(-1px); opacity:.94; box-shadow:0 6px 16px -8px color-mix(in srgb, var(--primary) 45%, transparent); }
-.btn:active { transform:translateY(0); }
-.btn-primary { background:linear-gradient(135deg, var(--primary), var(--secondary)); }
-.btn-danger { background:linear-gradient(135deg, #ef4444, #b91c1c); }
-.btn-success { background:linear-gradient(135deg, var(--accent), #059669); }
-.btn-amber { background:linear-gradient(135deg, #f59e0b, #d97706); }
+.btn:hover { opacity:.94; box-shadow:0 4px 12px -6px color-mix(in srgb, var(--primary) 40%, transparent); }
+.btn:active { opacity:1; }
+.btn-primary { background:var(--primary); }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-danger { background:var(--danger); }
+.btn-danger:hover { background:color-mix(in srgb, var(--danger) 86%, #000); }
+.btn-success { background:var(--accent); }
+.btn-amber { background:var(--amber); }
 .btn-outline { background:color-mix(in srgb, var(--primary) 8%, transparent); border:1px solid var(--primary); color:var(--primary); box-shadow:none; }
 .btn-outline:hover { background:color-mix(in srgb, var(--primary) 16%, transparent); opacity:1; }
 .btn-ghost { background:transparent; color:var(--text-muted); box-shadow:none; }
@@ -665,4 +667,42 @@ select option { background:var(--surface-navy); color:var(--text-main); }
   .shell-content .stat-value { font-size: 24px; }
   .shell-content .page-head p,
   .shell-content .sa-head p { font-size: 12.5px; }
+}
+/* ---------------------------------------------------------------- calm pass
+   Flatten the shared glass/glow treatment. Product screens should read as
+   calm, legible work surfaces rather than stacked translucent cards with
+   ambient blobs behind every header. */
+.glass,
+.card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--shadow-sm);
+}
+.btn-owner { background: var(--danger); }
+:where(.shell-content) .page::before { display: none; }
+.shell-content .page-head,
+.shell-content .sa-head {
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.shell-content .page-head::after,
+.shell-content .sa-head::after { display: none; }
+.shell-content .panel,
+.shell-content .card {
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.shell-content .stat-card {
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+}
+.shell-content .stat-card::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

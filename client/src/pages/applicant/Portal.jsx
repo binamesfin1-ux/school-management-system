@@ -4,6 +4,7 @@ import api, { assetUrl } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import BrandMark from '../../components/BrandMark';
 import Icon from '../../components/Icon';
+import SiteFooter from '../../components/SiteFooter';
 import '../pages.css';
 import '../login.css';
 import './applicant.css';
@@ -171,26 +172,32 @@ export default function ApplicantPortal() {
 
   if (loading) {
     return (
-      <div className="login-wrap">
-        <div className="glass login-card" style={{ textAlign: 'center' }}>
-          <div className="spinner" aria-label="Loading" />
+      <div className="public-route">
+        <div className="login-wrap">
+          <div className="glass login-card" style={{ textAlign: 'center' }}>
+            <div className="spinner" aria-label="Loading" />
+          </div>
         </div>
+        <SiteFooter variant="public" />
       </div>
     );
   }
 
   if (!app) {
     return (
-      <div className="login-wrap">
-        <div className="glass login-card">
-          <BrandMark size={34} style={{ margin: '0 auto 12px' }} />
-          <h1 className="login-title" style={{ fontSize: 22 }}>Applicant Portal</h1>
-          <div className="error-text" style={{ margin: '14px 0' }}>{error || 'Your application could not be found.'}</div>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-            <button className="btn btn-primary" onClick={load}>Try again</button>
-            <button className="btn btn-ghost" onClick={logout}>Sign out</button>
+      <div className="public-route">
+        <div className="login-wrap">
+          <div className="glass login-card">
+            <BrandMark size={34} style={{ margin: '0 auto 12px' }} />
+            <h1 className="login-title" style={{ fontSize: 22 }}>Applicant Portal</h1>
+            <div className="error-text" style={{ margin: '14px 0' }}>{error || 'Your application could not be found.'}</div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
+              <button className="btn btn-primary" onClick={load}>Try again</button>
+              <button className="btn btn-ghost" onClick={logout}>Sign out</button>
+            </div>
           </div>
         </div>
+        <SiteFooter variant="public" />
       </div>
     );
   }
@@ -458,6 +465,7 @@ export default function ApplicantPortal() {
           </p>
         </section>
       </main>
+      <SiteFooter variant="public" />
     </div>
   );
 }

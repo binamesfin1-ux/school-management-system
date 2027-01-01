@@ -4,6 +4,7 @@ import api, { fetchMe } from '../api';
 import { useAuth } from '../context/AuthContext';
 import BrandMark from '../components/BrandMark';
 import Icon from '../components/Icon';
+import SiteFooter from '../components/SiteFooter';
 import './pages.css';
 import './login.css';
 
@@ -126,7 +127,8 @@ export default function Security() {
   const isStudent = data.userType === 'student';
 
   return (
-    <div className="page fade-in" style={{ maxWidth: 860, margin: '0 auto', paddingBottom: 48 }}>
+    <div className="public-route">
+    <div className="page fade-in" style={{ width: '100%', maxWidth: 860, margin: '0 auto', paddingBottom: 48 }}>
       <div className="page-head" style={{ marginTop: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <BrandMark size={30} />
@@ -268,6 +270,8 @@ export default function Security() {
           {busy === 'recovery' ? 'Saving…' : 'Save recovery questions'}
         </button>
       </form>
+    </div>
+    <SiteFooter variant="public" />
     </div>
   );
 }

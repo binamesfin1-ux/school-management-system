@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import BrandMark from '../components/BrandMark';
+import SiteFooter from '../components/SiteFooter';
 import EmailRecovery from './EmailRecovery';
 import './login.css';
 
@@ -116,7 +117,8 @@ export default function ForgotPassword() {
   };
 
   const shell = (title, subtitle, children, wide = false) => (
-    <div className="login-wrap">
+    <div className="public-route">
+    <main className="login-wrap">
       <div
         className={`login-card glass${wide ? ' rc-shell' : ''}`}
         style={wide ? undefined : { maxWidth: 470 }}
@@ -146,6 +148,8 @@ export default function ForgotPassword() {
           <Link to="/login">← Back to sign in</Link>
         </div>
       </div>
+    </main>
+    <SiteFooter variant="public" />
     </div>
   );
 

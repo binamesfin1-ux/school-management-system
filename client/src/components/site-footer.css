@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Site footer
+   Used by the app shell, auth screens, public registration, applicant portal
+   and verification pages so every route ends with the same product footer.
+   ========================================================================== */
+
+.site-footer {
+  margin-top: auto;
+  width: 100%;
+  border-top: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--surface-navy) 62%, transparent);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.site-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 24px 12px;
+}
+
+.site-footer-brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.site-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-main);
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.site-footer-logo:hover { color: var(--text-main); }
+
+.site-footer-copy {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.site-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.site-footer-links a {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.site-footer-links a:hover { color: var(--text-main); }
+
+.site-footer-fineprint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 16px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* Inside the authenticated shell the footer sits at the bottom of the scroll
+   column and uses the shell gutters rather than a centred marketing width. */
+.site-footer-app { background: transparent; }
+.site-footer-app .site-footer-inner,
+.site-footer-app .site-footer-fineprint {
+  max-width: none;
+  padding-inline: 26px;
+}
+.site-footer-app .site-footer-inner { padding-top: 16px; padding-bottom: 10px; }
+.site-footer-app .site-footer-fineprint { padding-bottom: 18px; }
+
+/* Public/auth pages sit inside a full-height column so the footer never floats
+   in the middle of the viewport on short forms. */
+.auth-frame,
+.public-route {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.auth-frame > .auth-page,
+.public-route > .page,
+.public-route > .login-wrap {
+  flex: 1;
+}
+.public-route > .login-wrap { min-height: 0; }
+.applicant-shell > .site-footer {
+  max-width: 1080px;
+  margin: 34px auto 0;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+}
+
+@media (max-width: 760px) {
+  .site-footer-inner,
+  .site-footer-fineprint { padding-inline: 16px; }
+  .site-footer-inner { padding-top: 16px; }
+  .site-footer-app .site-footer-inner,
+  .site-footer-app .site-footer-fineprint { padding-inline: 16px; }
+  .site-footer-fineprint { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer * { transition: none; }
+}

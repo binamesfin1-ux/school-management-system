@@ -957,3 +957,78 @@
   .auth-reveal,
   .auth-school-caret { transition: none; }
 }
+
+/* ---------------------------------------------------------------- calm pass
+   The sign-in screen reads better as a quiet split panel: no background grid,
+   no blurred neon orbs, no animated gradient headline. */
+.auth-page::before { display: none; }
+.auth-glow { display: none; }
+.auth-page { isolation: auto; }
+.auth-frame > .auth-page { min-height: 0; padding-bottom: 28px; }
+.auth-shell {
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+}
+.auth-brand {
+  background: #101827;
+}
+.auth-brand::before,
+.auth-brand::after { display: none; }
+.auth-brand-mark {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .07);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.auth-kicker { color: rgba(248, 250, 252, .58); }
+.auth-kicker-dot {
+  background: #6ee7b7;
+  box-shadow: none;
+}
+.auth-brand-copy h1 { font-weight: 700; }
+.auth-brand-copy h1 span {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #93c5fd;
+}
+.auth-brand-chips span {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .04);
+  backdrop-filter: none;
+}
+.login-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text-main);
+}
+.auth-request { animation: none; }
+.auth-request-icon,
+.auth-head-icon { border-radius: 10px; }
+
+@media (max-width: 560px) {
+  .auth-shell { min-height: 0; }
+}
+
+/* Keep the calm pass complete on the auth surfaces: flat panel, modest icon
+   tiles and no glow around primary buttons or the school menu. */
+.auth-panel { background: var(--surface-raised); }
+.auth-head-icon,
+.auth-request-icon {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+.auth-submit,
+.auth-request-actions .btn-primary {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.auth-school-menu {
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

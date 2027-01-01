@@ -4,6 +4,7 @@ import api, { assetUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
 import BrandMark from '../components/BrandMark';
 import Icon from '../components/Icon';
+import SiteFooter from '../components/SiteFooter';
 import { staffLanding } from '../components/RootRedirect';
 import { canOpenExamShellConfig, openExamShellConfig } from '../utils/examShell';
 import './login.css';
@@ -249,6 +250,7 @@ export default function UnifiedLogin() {
   const inp = (setter) => ({ onChange: (e) => setter(e.target.value) });
 
   return (
+    <div className="auth-frame">
     <main className={`auth-page${showRequest ? ' is-request' : ''}`}>
       <span className="auth-glow auth-glow-a" aria-hidden="true" />
       <span className="auth-glow auth-glow-b" aria-hidden="true" />
@@ -624,5 +626,7 @@ export default function UnifiedLogin() {
         </section>
       </div>
     </main>
+    <SiteFooter variant="public" />
+    </div>
   );
 }

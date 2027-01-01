@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api';
 import Icon from '../../components/Icon';
+import SiteFooter from '../../components/SiteFooter';
 import { useAuth } from '../../context/AuthContext';
 import { EnrollSection, EnrollFile, EnrollNav, EnrollProgress } from '../../components/enroll';
 import { progressOf } from '../../components/enrollProgress';
@@ -435,6 +436,7 @@ export default function Register() {
       padding: 18, background: 'var(--surface-soft, rgba(255,255,255,0.03))', marginBottom: 16
     };
     return (
+      <div className="public-route">
       <div className="page fade-in" style={{ paddingTop: 40 }}>
         <div className="glass enroll-success" style={{ maxWidth: 680 }}>
           <div className="enroll-success-icon"><Icon name="checkCircle" size={34} /></div>
@@ -552,10 +554,13 @@ export default function Register() {
           </div>
         </div>
       </div>
+      <SiteFooter variant="public" />
+      </div>
     );
   }
 
   return (
+    <div className="public-route">
     <div className="page fade-in">
       <div className="enroll-wrap">
         <header className="enroll-hero">
@@ -891,6 +896,8 @@ export default function Register() {
           </form>
         </div>
       </div>
+    </div>
+    <SiteFooter variant="public" />
     </div>
   );
 }

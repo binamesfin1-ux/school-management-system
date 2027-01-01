@@ -8,12 +8,9 @@
 .nav-inner { display: flex; align-items: center; justify-content: space-between; }
 .nav-brand { display: inline-flex; align-items: center; gap: 9px; }
 .brand-grad {
-  font-family: 'Outfit'; font-size: 24px; font-weight: 700;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-size: 200% auto; animation: gradSlide 6s linear infinite;
+  font-family: var(--font-head); font-size: 22px; font-weight: 700;
+  letter-spacing: -.025em; color: var(--text-main);
 }
-@keyframes gradSlide { to { background-position: 200% center; } }
 .nav-links { display: flex; gap: 28px; }
 .nav-links a { color: var(--text-muted); font-size: 14px; font-weight: 500; position: relative; }
 .nav-links a::after {
@@ -40,11 +37,7 @@
 .hero-inner { max-width: 960px; margin: 0 auto; }
 .hero-title { font-size: clamp(36px, 5vw, 56px); font-weight: 700; max-width: 860px; margin: 20px auto; line-height: 1.15; }
 .hero-stats .stat-item { display: inline-block; }
-.grad-hl {
-  background: linear-gradient(120deg, var(--primary), var(--secondary), var(--accent), var(--primary));
-  background-size: 250% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  animation: gradSlide 7s linear infinite;
-}
+.grad-hl { color: var(--primary); }
 .hero-sub { color: var(--text-muted); font-size: 17px; max-width: 760px; margin: 0 auto 18px; line-height: 1.75; }
 .hero-sub-2 { max-width: 720px; font-size: 15.5px; }
 .hero-badge {

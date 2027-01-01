@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api';
 import Markdown from '../../components/studio/Markdown';
+import SiteFooter from '../../components/SiteFooter';
 import '../pages.css';
 
 export default function ExamResult() {
@@ -16,11 +17,18 @@ export default function ExamResult() {
       .finally(() => setLoading(false));
   }, [sessionId]);
 
-  if (loading) return <div className="page"><div className="spinner" /></div>;
-  if (!data) return <div className="page"><div className="empty">Failed to load exam result.</div></div>;
+  const frame = (content) => (
+    <div className="public-route">
+      {content}
+      <SiteFooter variant="app" workspace="Student portal" />
+    </div>
+  );
+
+  if (loading) return frame(<div className="page"><div className="spinner" /></div>);
+  if (!data) return frame(<div className="page"><div className="empty">Failed to load exam result.</div></div>);
 
   if (data.released === false) {
-    return (
+    return frame(
       <div className="page fade-in">
         <div className="glass card" style={{ textAlign: 'center', padding: 40 }}>
           <div style={{ fontSize: 56, marginBottom: 12 }}>🔒</div>
@@ -48,7 +56,7 @@ export default function ExamResult() {
   // `session.violations`/`violationCount` never existed and always showed 0.
   const violationCount = Number(session?.cheatFlags) || 0;
 
-  return (
+  return frame(
     <div className="page fade-in">
       <h2 className="page-title">Exam Result</h2>
 

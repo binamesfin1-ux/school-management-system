@@ -631,3 +631,86 @@
   }
   [data-dv-reveal] { opacity: 1; transform: none; }
 }
+
+/* ---------------------------------------------------------------- calm pass */
+.dv-page { background: var(--bg-base); }
+.dv-aurora { display: none; }
+.dv-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.dv-eyebrow { color: var(--text-muted); }
+.dv-eyebrow-dot { background: var(--primary); box-shadow: none; animation: none; }
+.dv-title { font-weight: 700; }
+.dv-title .grad-hl {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--primary);
+  animation: none;
+}
+.dv-hero-meta span { border-radius: 8px; background: transparent; }
+.dv-portrait-card {
+  border-radius: 18px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dv-portrait-card::before { display: none; }
+.dv-avatar-ring { box-shadow: none; }
+.dv-avatar-ring::before { background: var(--card-border); animation: none; }
+.dv-avatar { background: var(--surface-raised); }
+.dv-status {
+  border-radius: 8px;
+  background: transparent;
+  border-color: var(--dv-border);
+  color: var(--text-muted);
+}
+.dv-status span { background: var(--accent); animation: none; }
+.dv-float { display: none; }
+.dv-stat {
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+.dv-stat::after { display: none; }
+.dv-stat:hover { transform: none; }
+.dv-stat-value {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text-main);
+}
+.dv-principle {
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+.dv-principle:hover { transform: none; }
+.dv-principle-icon { border-radius: 10px; }
+.dv-tool {
+  border-radius: 14px;
+  background: var(--card-bg);
+}
+.dv-tool:hover { transform: none; box-shadow: none; }
+.dv-tool-icon {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+.dv-tool:hover .dv-tool-icon { transform: none; }
+.dv-project {
+  border-radius: 16px;
+  background: var(--card-bg);
+}
+.dv-project::before { display: none; }
+.dv-project:hover { transform: none; box-shadow: none; }
+.dv-project-icon { border-radius: 10px; }
+.dv-project-tags span { border-radius: 6px; background: transparent; }
+.dv-timeline::before { background: var(--card-border); opacity: 1; }
+.dv-timeline-year {
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+.dv-contact {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--primary) 7%, var(--card-bg));
+  box-shadow: none;
+}
+
+.dv-nav { background: var(--surface-navy); }
+.dv-portrait-list { border-radius: 12px; }

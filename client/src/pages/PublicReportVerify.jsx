@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api';
+import SiteFooter from '../components/SiteFooter';
 import './pages.css';
 
 // Public authenticity check reached by scanning the QR on a printed report.
@@ -30,7 +31,8 @@ export default function PublicReportVerify() {
   const ok = !!(data && data.valid);
 
   return (
-    <div className="page fade-in" style={{ maxWidth: 620, margin: '0 auto', padding: '40px 16px' }}>
+    <div className="public-route">
+    <div className="page fade-in" style={{ width: '100%', maxWidth: 620, margin: '0 auto', padding: '40px 16px' }}>
       <div className="glass panel">
         <div className="panel-title">Report verification</div>
 
@@ -68,6 +70,8 @@ export default function PublicReportVerify() {
           <Link className="btn btn-ghost btn-sm" to="/">Back to home</Link>
         </div>
       </div>
+    </div>
+    <SiteFooter variant="public" />
     </div>
   );
 }

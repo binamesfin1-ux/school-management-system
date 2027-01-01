@@ -76,6 +76,7 @@ export default function StudentLayout() {
       workspace={isExamShell ? 'Exam Center' : 'Student portal'}
       groups={isExamShell ? shellGroups : groups}
       logo={session.school_logo}
+      footer={!isExamShell}
       notification={{
         endpoint: '/notifications',
         markEndpoint: '/notifications/mark_read',

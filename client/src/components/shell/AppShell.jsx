@@ -7,6 +7,7 @@ import BrandMark from '../BrandMark';
 import ThemeToggle from '../ThemeToggle';
 import LogoutButton from '../LogoutButton';
 import NotificationTray from './NotificationTray';
+import SiteFooter from '../SiteFooter';
 import './shell.css';
 
 const ROLE_LABELS = {
@@ -64,6 +65,7 @@ export default function AppShell({
   notification = null,
   accountLinks = [],
   className = '',
+  footer = true,
   children
 }) {
   const { session } = useAuth();
@@ -280,6 +282,7 @@ export default function AppShell({
         </header>
 
         <main className="shell-content">{content}</main>
+        {footer && <SiteFooter variant="app" workspace={workspace} />}
       </div>
     </div>
   );

@@ -291,7 +291,7 @@
 .shell-account-signout { color: var(--danger); }
 .shell-account-sep { height: 1px; background: var(--divider); margin: 6px 4px; }
 
-.shell-content { padding: 24px 26px 44px; }
+.shell-content { flex: 1; padding: 24px 26px 44px; }
 
 /* ------------------------------------------------------------ Notification */
 
@@ -436,3 +436,18 @@
   .shell-context strong { font-size: 14px; }
   .shell-content { padding: 16px 12px 32px; }
 }
+
+/* ---------------------------------------------------------------- calm pass
+   Replace the gradient/glow active states with solid, quieter controls. */
+.shell-mark {
+  border-radius: 10px;
+  background: var(--primary);
+  box-shadow: none;
+}
+.shell-link.active {
+  background: var(--shell-accent);
+  box-shadow: none;
+}
+.shell-link.active::before { display: none; }
+.shell-avatar { background: var(--shell-accent); }
+.shell-topbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
