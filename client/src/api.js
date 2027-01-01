@@ -43,6 +43,17 @@ function storedToken() {
   }
 }
 
+// Raw fetch() callers (the streaming BnexusAI chat and student AI tutor) bypass
+// the axios interceptor, so they need the same bearer token explicitly. Without
+// it the cross-origin request has no cookie and the API answers 401.
+export function authHeaders(extra = {}) {
+  const headers = { ...extra };
+  const token = storedToken();
+  const hasAuth = Object.keys(headers).some((key) => key.toLowerCase() === 'authorization');
+  if (token && !hasAuth) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 // Cross-origin deployments (for example a Vercel frontend calling a Render API)
 // do not receive the SameSite=Lax auth cookie on XHR/fetch, so a page refresh
 // cannot restore the session from the cookie alone. Mirror the JWT saved at

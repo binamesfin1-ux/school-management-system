@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import api, { apiRequestUrl, assetUrl } from './api';
+import api, { apiRequestUrl, assetUrl, authHeaders } from './api';
 
 function header(config, name) {
   return typeof config.headers.get === 'function'
@@ -71,5 +71,20 @@ describe('API request authentication and workspace scope', () => {
 
     window.history.replaceState({}, '', '/admin/exams');
     expect(header(await requestConfig('/auth/me'), 'X-Workspace')).toBeFalsy();
+  });
+
+  it('builds bearer headers for raw streaming fetches and keeps explicit auth', () => {
+    expect(authHeaders({ 'Content-Type': 'application/json' })).toEqual({
+      'Content-Type': 'application/json'
+    });
+
+    window.localStorage.setItem('token', 'saved-session-token');
+    expect(authHeaders({ 'Content-Type': 'application/json' })).toEqual({
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer saved-session-token'
+    });
+    expect(authHeaders({ authorization: 'Bearer caller-token' })).toEqual({
+      authorization: 'Bearer caller-token'
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import api from '../api';
+import api, { authHeaders } from '../api';
 import AiSendButton from './AiSendButton';
 import useVoiceSession from './useVoiceSession';
 import BnexusVoiceOverlay from './BnexusVoice';
@@ -379,7 +379,7 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
     fetch(`${base}/bnexus`, {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       signal: controller.signal,
       body: JSON.stringify({
         action: 'chat',

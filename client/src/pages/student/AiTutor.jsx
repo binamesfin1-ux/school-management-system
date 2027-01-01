@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import api from '../../api';
+import api, { authHeaders } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import BnexusChat from '../../components/BnexusChat';
 import Modal from '../../components/ui/Modal';
@@ -150,7 +150,7 @@ export default function AiTutor() {
         fetch(`${base}/ai/tutor`, {
           method: 'POST',
           credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
           signal: controller.signal,
           body: JSON.stringify({
             subject: subject.trim(), grade: grade.trim(), mode: effectiveMode,
