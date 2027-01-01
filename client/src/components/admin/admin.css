@@ -1,0 +1,160 @@
+.admin-shell { display: flex; min-height: 100vh; }
+
+.admin-sidebar {
+  width: 240px;
+  background: var(--surface-navy);
+  border-right: 1px solid var(--card-border);
+  position: fixed;
+  top: 0; bottom: 0;
+  overflow-y: auto;
+  padding: 20px 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  transition: width .25s ease;
+}
+.admin-sidebar.collapsed { width: 72px; padding: 20px 12px; }
+
+.admin-collapse-toggle {
+  position: absolute;
+  top: 12px; right: -14px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 5;
+  transition: background .2s, color .2s;
+}
+.admin-collapse-toggle:hover { background: rgba(59,130,246,.2); color: var(--text-main); }
+
+.admin-brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 8px 18px; font-size: 20px; font-weight: 700; font-family: 'Outfit';
+  white-space: nowrap; overflow: hidden;
+}
+.admin-brand span {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+/* School logo chosen under Settings replaces the zap icon. The height matches
+   the icon so the brand row keeps its size whatever the image's ratio; shrink
+   is allowed so a wide logo cannot overflow a collapsed sidebar. */
+.admin-brand-logo {
+  height: 24px; width: auto; max-width: 140px; min-width: 0;
+  flex: 0 1 auto; object-fit: contain; border-radius: 4px;
+}
+
+/* `gap: 2` was unitless, so the whole declaration was invalid and dropped --
+   the nav items were rendered flush against each other. */
+.admin-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+
+a.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background .2s, color .2s;
+}
+a.admin-nav-link:hover { background: rgba(59,130,246,.1); color: var(--text-main); }
+a.admin-nav-link.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+
+.admin-sidebar.collapsed .admin-nav-link { justify-content: center; padding: 10px; }
+
+.admin-signout { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; }
+.admin-sidebar.collapsed .admin-signout { justify-content: center; padding-left: 0; padding-right: 0; }
+.admin-bell-row { margin-top: auto; padding-top: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.admin-theme-toggle { width: 32px; height: 32px; flex: 0 0 32px; color: var(--text-muted); }
+.admin-bell { position: relative; color: var(--text-muted); }
+.admin-bell:hover { color: var(--text-main); }
+/* On phones the wide bottom button is swapped for an icon-only copy that sits
+   next to the notification bell, so it cannot be fat-fingered into a vertical
+   scroll grab halfway through the nav strip. Hidden on desktop sized rows. */
+.admin-signout-mobile { display: none; }
+
+.admin-main { margin-left: 240px; flex: 1; padding: 24px 28px; transition: margin-left .25s ease; }
+.admin-main.collapsed { margin-left: 72px; }
+
+/* ==========================================================================
+   Responsive shell
+
+   The sidebar is position:fixed and .admin-main is offset by the same 240px,
+   which is fine on a desktop but on a 375px phone the offset alone is wider
+   than the viewport: the content column started at x=240 and was completely
+   off-screen. There was no way to reclaim that space either, since the only
+   control (the collapse toggle) sits inside the sidebar itself.
+
+   Below 900px the sidebar stops being a fixed rail and becomes a stacked
+   header, with the nav as a horizontally scrollable strip. Nothing here
+   touches the desktop rules above, and it needs no JavaScript: it reuses the
+   existing markup rather than introducing a drawer state to keep in sync.
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  /* The shell was previously an inline-styled flex ROW, so when the sidebar
+     stopped being position:fixed it still sat as a full-height column beside
+     the content. It must stack: sidebar header on top, content below. */
+  .admin-shell { flex-direction: column; }
+
+  .admin-sidebar {
+    position: static;
+    width: auto;
+    padding: 12px 12px 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--card-border);
+    overflow: visible;
+    transition: width .25s ease, transform .25s ease;
+  }
+  /* Scrolling down slides the header out of the way (it still occupies its slot
+     in the flex column, so nothing jumps), scrolling up brings it back. */
+  .admin-sidebar.scroll-hidden { transform: translateY(-100%); }
+  .admin-sidebar.collapsed { width: auto; }
+
+  /* The toggle is absolutely positioned against the sidebar edge (-14px), so
+     in a full-width header it renders past the right edge of the viewport and
+     can't be hit. Put it back in normal flow. */
+  .admin-collapse-toggle {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: 6px;
+  }
+
+  .admin-brand { padding: 0 4px 10px; }
+
+  /* Icon rail makes no sense once the sidebar is full-width, and a collapsed
+     rail here would leave the nav a single unusable row. */
+  .admin-sidebar.collapsed .admin-nav-link { justify-content: flex-start; padding: 10px 12px; }
+
+  /* Director has ~32 links; a wrapping column would push the content far down
+     the page, so scroll the strip horizontally instead. */
+  .admin-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-bottom: 4px;
+    gap: 6px;
+  }
+  .admin-nav a.admin-nav-link { flex: 0 0 auto; }
+
+  .admin-bell-row { margin-top: 8px; padding-top: 8px; justify-content: flex-start; }
+  .admin-sidebar.collapsed .admin-signout { justify-content: flex-start; padding-left: 12px; padding-right: 12px; }
+  .admin-signout { display: none; }
+  .admin-signout-mobile { display: inline-flex; color: var(--text-muted); }
+
+  /* Content column takes the full width now that the offset is gone. */
+  .admin-main, .admin-main.collapsed { margin-left: 0; padding: 16px 14px 28px; }
+}
+
+/* Very narrow phones: the sign-out button and brand compete for the same row. */
+@media (max-width: 480px) {
+  .admin-main, .admin-main.collapsed { padding: 14px 10px 24px; }
+  .admin-brand { font-size: 18px; }
+}

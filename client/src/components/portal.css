@@ -1,0 +1,126 @@
+/* Shared chrome for the two staff workspaces that sit beside the director's
+   /admin tree. Each portal sets --portal-accent so the same sidebar markup
+   reads as a distinct product area instead of a filtered admin list. */
+
+.portal-root {
+  --portal-accent: var(--primary);
+}
+
+.portal-academics {
+  --portal-accent: var(--secondary);
+}
+
+.portal-registrar {
+  --portal-accent: var(--accent);
+}
+
+.portal-cafeteria {
+  --portal-accent: var(--amber);
+}
+
+.portal-root .admin-brand {
+  border-bottom: 1px solid var(--card-border);
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+/* Shared with admin.css (the workspace shells load this file, not admin.css):
+   the director's school logo replaces the zap icon in the brand row. */
+.portal-root .admin-brand-logo {
+  height: 24px; width: auto; max-width: 140px; min-width: 0;
+  flex: 0 1 auto; object-fit: contain; border-radius: 4px;
+}
+
+.portal-root .admin-nav-link.active {
+  background: linear-gradient(135deg, var(--portal-accent), color-mix(in srgb, var(--portal-accent) 55%, #000));
+  color: #fff;
+}
+
+.portal-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.portal-kicker {
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--portal-accent, var(--primary));
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.portal-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.portal-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.portal-stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.portal-stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.portal-stat-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.portal-alert {
+  border-left: 3px solid var(--portal-accent, var(--primary));
+}
+
+/* Shown to directors browsing a workspace they may read but not change. */
+.portal-readonly-banner {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border-left: 3px solid var(--primary);
+  background: var(--card, rgba(255, 255, 255, 0.04));
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.portal-readonly-banner strong {
+  color: var(--text);
+}
+
+/* The portal workspaces reuse the admin sidebar classes and the same flex-row
+   shell; like the admin shell they must stack on phones so the fixed rail
+   becomes a header instead of a full-height column beside the content. */
+@media (max-width: 900px) {
+  .portal-root { flex-direction: column; }
+}
+
+.portal-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.portal-list-row:last-child {
+  border-bottom: none;
+}

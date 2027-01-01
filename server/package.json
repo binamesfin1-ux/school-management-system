@@ -1,0 +1,40 @@
+{
+  "name": "eduos-server",
+  "version": "1.0.0",
+  "description": "EduOS Backend — Express + MongoDB + WebSocket",
+  "main": "src/index.js",
+  "scripts": {
+    "prestart": "oxlint src test",
+    "dev": "node src/index.js",
+    "start": "node src/index.js",
+    "build": "node --check src/index.js",
+    "seed": "node src/seed.js",
+    "migrate": "node src/migrate-cli.js up",
+    "migrate:status": "node src/migrate-cli.js status",
+    "migrate:down": "node src/migrate-cli.js down",
+    "lint": "oxlint src test",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "test-email": "node src/scripts/send-test-email.js",
+    "welcome-emails": "node src/scripts/send-welcome-emails.js"
+  },
+  "keywords": [],
+  "author": "Biniam Mesfin",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.20.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.4",
+    "multer": "^2.3.0",
+    "nodemailer": "^10.0.16",
+    "pngjs": "^5.0.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.21.3"
+  }
+}

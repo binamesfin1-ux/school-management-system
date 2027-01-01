@@ -1,0 +1,96 @@
+      {activeTab === 'print' && (
+        <div className="exam-ov-page" style={{ gap: 20 }}>
+          <section className="exam-ov-panel">
+            <header className="exam-ov-panel__header">
+              <div>
+                <h2 className="exam-ov-panel__title">Print Class Results</h2>
+                <p className="exam-ov-panel__subtitle">Generate clean, printable class-wide exam result sheets</p>
+              </div>
+              {printResults.length > 0 && <button className="exam-ov-btn" onClick={doPrint}><Icon name="printer" size={14} /> Print Class Sheet</button>}
+            </header>
+            <div style={{ padding: '20px 26px', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end' }}>
+              <div className="exam-ov-filter">
+                <span className="exam-ov-filter__label">Exam</span>
+                <select className="exam-ov-filter__select" value={printExam} onChange={e => setPrintExam(e.target.value)}>
+                  <option value="">Select Exam</option>
+                  {printExamsList.map(ex => <option key={ex._id} value={ex._id}>{ex.title}</option>)}
+                </select>
+              </div>
+              <div className="exam-ov-filter">
+                <span className="exam-ov-filter__label">Grade</span>
+                <select className="exam-ov-filter__select" value={printGrade} onChange={e => { setPrintGrade(e.target.value); setPrintSection(''); }}>
+                  <option value="">Select Grade</option>
+                  {printGrades.map(g => <option key={g} value={g}>Grade {g}</option>)}
+                </select>
+              </div>
+              <div className="exam-ov-filter">
+                <span className="exam-ov-filter__label">Section</span>
+                <select className="exam-ov-filter__select" value={printSection} onChange={e => setPrintSection(e.target.value)}>
+                  <option value="">Select Section</option>
+                  {printSections.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <button className="exam-ov-btn" onClick={generatePrint} disabled={printLoading || !printExam || !printGrade || !printSection}>
+                <Icon name="search" size={14} /> {printLoading ? 'Generating...' : 'Generate Sheet'}
+              </button>
+            </div>
+          </section>
+
+          {printResults.length > 0 && (
+            <section className="exam-ov-panel print-area" style={{ background: '#fff', color: '#111', border: 'none', boxShadow: 'none' }}>
+              <div style={{ padding: '40px', textAlign: 'center' }}>
+                <h2 style={{ color: '#111', fontSize: 28, fontWeight: 800, margin: 0 }}>{session?.school_name || 'EduOS'}</h2>
+                <p style={{ color: '#444', fontSize: 16, marginTop: 8 }}>{printTitle} — Grade {printGrade} {printSection}</p>
+                <p style={{ color: '#666', fontSize: 13, marginTop: 4 }}>Generated on {new Date().toLocaleDateString()}</p>
+              </div>
+              <div style={{ padding: '0 40px 40px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ background: '#f8f9fa' }}>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', border: '1px solid #dee2e6', color: '#111', fontSize: 13 }}>#</th>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', border: '1px solid #dee2e6', color: '#111', fontSize: 13 }}>Student Name</th>
+                      <th style={{ textAlign: 'left', padding: '12px 16px', border: '1px solid #dee2e6', color: '#111', fontSize: 13 }}>Student ID</th>
+                      <th style={{ textAlign: 'center', padding: '12px 16px', border: '1px solid #dee2e6', color: '#111', fontSize: 13 }}>Score (%)</th>
+                      <th style={{ textAlign: 'center', padding: '12px 16px', border: '1px solid #dee2e6', color: '#111', fontSize: 13 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {printResults.map((r, i) => {
+                      const st = studentsList.find(s => s.studentId === r.student || s.studentId === r.studentId);
+                      const pct = r.score != null ? Math.round(r.score) : (r.session?.score != null ? Math.round(r.session.score) : '—');
+                      return (
+                        <tr key={i}>
+                          <td style={{ padding: '10px 16px', border: '1px solid #dee2e6', color: '#111' }}>{i + 1}</td>
+                          <td style={{ padding: '10px 16px', border: '1px solid #dee2e6', color: '#111', fontWeight: 600 }}>{st ? `${st.firstName} ${st.lastName}` : r.studentName || r.name || '—'}</td>
+                          <td style={{ padding: '10px 16px', border: '1px solid #dee2e6', color: '#111' }}>{r.student || r.studentId}</td>
+                          <td style={{ padding: '10px 16px', border: '1px solid #dee2e6', color: '#111', textAlign: 'center', fontWeight: 700 }}>{pct}%</td>
+                          <td style={{ padding: '10px 16px', border: '1px solid #dee2e6', color: '#111', textAlign: 'center' }}>{r.status || 'Submitted'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {printResults.length === 0 && !printLoading && printExam && printGrade && printSection && (
+            <section className="exam-ov-panel"><div className="exam-ov-empty">No results found for this selection.</div></section>
+          )}
+
+          <style>{`
+            @media print {
+              .exam-ov-hero, .exam-ov-tabs, .exam-ov-actions, .no-print { display: none !important; }
+              .exam-ov-page { gap: 0; }
+              .exam-ov-panel { border: none !important; box-shadow: none !important; background: #fff !important; }
+              .print-area { display: block !important; }
+              body { background: #fff !important; }
+            }
+          `}</style>
+        </div>
+      )}
+
+      {selectedExamId && <ExamDetailDrawer examId={selectedExamId} onClose={() => setSelectedExamId(null)} />}
+    </div>
+  );
+}

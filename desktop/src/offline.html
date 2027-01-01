@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam Center</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background: radial-gradient(1200px 600px at 20% 0%, #1e293b 0%, #0f172a 55%, #0b1120 100%);
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      padding: 32px;
+      border: 1px solid rgba(148, 163, 184, .25);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, .78);
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+    }
+    .icon { font-size: 40px; margin-bottom: 12px; }
+    h1 { margin: 0 0 10px; font-size: 22px; letter-spacing: -.02em; }
+    p { margin: 0 0 8px; color: #94a3b8; font-size: 14px; line-height: 1.55; }
+    .detail { min-height: 18px; color: #64748b; font-size: 12px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    button {
+      padding: 11px 22px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #04121f;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: rgba(148, 163, 184, .16);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, .3);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon" aria-hidden="true">📡</div>
+    <h1>Exam server unreachable</h1>
+    <p>This computer cannot reach <strong id="server">the exam server</strong>.</p>
+    <p>Check the network, then try again. If it keeps failing, tell your invigilator.</p>
+    <p class="detail" id="detail"></p>
+    <div class="actions">
+      <button type="button" id="retry">Try again</button>
+      <button type="button" class="secondary" id="openConfig">Admin configuration</button>
+    </div>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const server = params.get('server');
+    if (server) document.getElementById('server').textContent = server;
+    const detail = params.get('detail');
+    if (detail) document.getElementById('detail').textContent = detail;
+    document.getElementById('retry').addEventListener('click', () => {
+      window.examShell.retry();
+    });
+    document.getElementById('openConfig').addEventListener('click', () => {
+      if (window.examShell && typeof window.examShell.openConfig === 'function') {
+        window.examShell.openConfig();
+      }
+    });
+  </script>
+</body>
+</html>

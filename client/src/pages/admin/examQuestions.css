@@ -1,0 +1,254 @@
+/* ==========================================================================
+   Exam question generation
+   The progress card and the Generate/Stop button. The card is deliberately
+   independent of the active tab so a refresh still shows that a paper is being
+   written; the button turns from amber (start) to red (stop) while it runs.
+   ========================================================================== */
+
+.ai-gen-status {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--card-border));
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--primary) 10%, transparent),
+      color-mix(in srgb, var(--secondary) 6%, transparent)),
+    var(--card-bg);
+  overflow: hidden;
+}
+
+.ai-gen-status.is-checking {
+  border-color: var(--card-border);
+  background: color-mix(in srgb, var(--surface-hover) 40%, transparent);
+}
+
+.ai-gen-status.is-stopping {
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--card-border));
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--danger) 12%, transparent),
+      transparent 70%),
+    var(--card-bg);
+}
+
+.ai-gen-status-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ai-gen-status-head .spinner {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.ai-gen-status-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ai-gen-status-head strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ai-gen-status-head span {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.ai-gen-status.is-stopping .ai-gen-status-head strong {
+  color: var(--danger);
+}
+
+.ai-gen-track {
+  margin-top: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  overflow: hidden;
+}
+
+.ai-gen-track > span {
+  display: block;
+  width: 34%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  animation: ai-gen-slide 1.5s ease-in-out infinite;
+}
+
+.ai-gen-status.is-stopping .ai-gen-track > span {
+  background: linear-gradient(90deg, #ef4444, #b91c1c);
+}
+
+.ai-gen-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ai-gen-actions {
+  margin-top: 12px;
+}
+
+.ai-gen-msg {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.ai-gen-msg.is-error {
+  color: var(--danger);
+}
+
+/* Red stop state: the same button, pulsing so it reads as an action that is
+   available *right now* rather than a disabled "working" control. */
+.ai-gen-stop {
+  animation: ai-gen-stop-pulse 1.8s ease-in-out infinite;
+}
+
+.ai-gen-stop:disabled {
+  animation: none;
+}
+
+@keyframes ai-gen-slide {
+  0% { transform: translateX(-105%); }
+  55% { transform: translateX(160%); }
+  100% { transform: translateX(330%); }
+}
+
+@keyframes ai-gen-stop-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 40%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-gen-track > span,
+  .ai-gen-stop {
+    animation: none;
+  }
+  .ai-gen-track > span {
+    width: 100%;
+    opacity: .55;
+  }
+}
+
+/* ==========================================================================
+   BnexusAI service status
+   Shown inside the AI panel before the form, so the teacher knows whether the
+   engine is reachable and the selected model exists before starting a
+   generation. Tones mirror the student practice page (info/success/warning/
+   danger) but use compact, page-local class names.
+   ========================================================================== */
+
+.ex-ai-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-hover) 35%, transparent);
+}
+
+.ex-ai-status.is-success {
+  border-color: color-mix(in srgb, var(--success) 34%, var(--card-border));
+  background: color-mix(in srgb, var(--success) 8%, transparent);
+}
+
+.ex-ai-status.is-warning {
+  border-color: color-mix(in srgb, var(--amber) 38%, var(--card-border));
+  background: color-mix(in srgb, var(--amber) 8%, transparent);
+}
+
+.ex-ai-status.is-danger {
+  border-color: color-mix(in srgb, var(--danger) 38%, var(--card-border));
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.ex-ai-status.is-info {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--card-border));
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+
+.ex-ai-dot {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--text-faint) 16%, transparent);
+}
+
+.ex-ai-status.is-success .ex-ai-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 18%, transparent);
+}
+
+.ex-ai-status.is-warning .ex-ai-dot {
+  background: var(--amber);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 18%, transparent);
+}
+
+.ex-ai-status.is-danger .ex-ai-dot {
+  background: var(--danger);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.ex-ai-status.is-info .ex-ai-dot {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+  animation: ex-ai-pulse 1.4s ease-in-out infinite;
+}
+
+.ex-ai-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ex-ai-copy strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ex-ai-copy span {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.ex-ai-recheck {
+  flex: 0 0 auto;
+}
+
+@keyframes ex-ai-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+
+@media (max-width: 640px) {
+  .ex-ai-status {
+    flex-wrap: wrap;
+  }
+  .ex-ai-recheck {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-ai-status.is-info .ex-ai-dot {
+    animation: none;
+  }
+}

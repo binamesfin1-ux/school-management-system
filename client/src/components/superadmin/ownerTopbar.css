@@ -1,0 +1,185 @@
+/* Owner Console top-bar instruments: the live health pill, its status popover
+   and the quick school search. Loaded from SuperAdminLayout, so these styles
+   are present on every owner page — not only where the dashboard chunk is. */
+
+.ot-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--card-border);
+  background: var(--surface-translucent, rgba(255, 255, 255, .04));
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .16s, background .16s;
+  white-space: nowrap;
+}
+.ot-pill:hover { background: var(--surface-hover); border-color: var(--primary); }
+.ot-pill:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* The dot is decoration; the word next to it carries the meaning, so status is
+   never communicated by colour alone. */
+.ot-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+  background: var(--text-faint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-faint) 20%, transparent);
+}
+.ot-dot.is-operational { background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent); }
+.ot-dot.is-degraded { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
+.ot-dot.is-unavailable { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+.ot-dot.is-not_configured { background: var(--text-muted); }
+.ot-dot.is-unknown { background: var(--text-faint); animation: otPulse 1.6s ease-in-out infinite; }
+
+@keyframes otPulse {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+
+.ot-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill, 999px);
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--danger);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ot-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--card-border);
+  background: var(--input-bg);
+  color: var(--text-muted);
+  transition: border-color .16s;
+}
+.ot-search:focus-within { border-color: var(--primary); }
+.ot-search input {
+  width: 132px;
+  border: none;
+  background: none;
+  outline: none;
+  color: var(--text-main);
+  font-size: 12.5px;
+}
+
+.ot-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px;
+  border-radius: var(--radius-lg, 14px);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--glass-shadow);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: otRise .16s ease;
+}
+
+@keyframes otRise {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ot-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+}
+
+.ot-icon-btn {
+  width: 28px; height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.ot-icon-btn:hover { background: var(--surface-hover); color: var(--text-main); }
+
+.ot-section { display: flex; flex-direction: column; gap: 7px; }
+.ot-section-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.ot-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 8px 9px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--surface-translucent, rgba(255, 255, 255, .03));
+}
+.ot-alert .tag { flex: 0 0 auto; }
+.ot-alert-text { display: flex; flex-direction: column; gap: 4px; color: var(--text-main); line-height: 1.35; }
+.ot-alert-text .link-button { align-self: flex-start; font-size: 12px; }
+
+.ot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.ot-row-label { flex: 1; min-width: 0; color: var(--text-main); }
+
+.ot-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border);
+  font-size: 12px;
+}
+.ot-pop-foot .link-button { font-size: 12px; }
+
+.ot-muted { color: var(--text-muted); font-size: 12px; }
+
+/* The search is a desktop nicety; the registry page carries its own on phones,
+   where the bar has no room for both. */
+@media (max-width: 780px) {
+  .ot-search { display: none; }
+}
+@media (max-width: 460px) {
+  .ot-pill-text { display: none; }
+  .ot-pill { padding: 0 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-pop { animation: none; }
+  .ot-dot.is-unknown { animation: none; }
+}

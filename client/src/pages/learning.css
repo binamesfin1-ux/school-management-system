@@ -1,0 +1,422 @@
+/* ==========================================================================
+   Learning Resources — premium surface shared by the student gallery
+   (pages/student/Learning.jsx) and the staff library / review queue
+   (pages/admin/LearningResources.jsx).
+
+   Everything is namespaced `lr-` and themed from the design tokens only, so
+   the same stylesheet works in dark and light without a single hard-coded
+   surface colour. Each page keeps its own logic; this file only decides how
+   the resource heroes, stat strips, toolbars, cards and review panel look.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- Hero ---- */
+.lr-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  padding: 28px 30px;
+  margin-bottom: 20px;
+  border: 1px solid var(--card-border);
+  background:
+    radial-gradient(130% 180% at 100% 0%, color-mix(in srgb, var(--secondary) 30%, transparent), transparent 58%),
+    radial-gradient(120% 170% at 0% 100%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 55%),
+    var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--glass-shadow);
+}
+.lr-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .06) 50%, transparent 58%);
+  pointer-events: none;
+}
+.lr-hero-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.lr-hero-title {
+  font-family: var(--font-head);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: -.6px;
+  line-height: 1.08;
+  margin-bottom: 8px;
+}
+.lr-hero-sub {
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  max-width: 620px;
+}
+.lr-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* --------------------------------------------------------------- Stats --- */
+.lr-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.lr-stat {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--glass-shadow);
+  transition: transform .16s ease, border-color .16s ease;
+}
+.lr-stat:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--stat-accent, var(--primary)) 45%, var(--card-border)); }
+.lr-stat-icon {
+  width: 42px; height: 42px; flex: 0 0 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--stat-accent, var(--primary)) 16%, transparent);
+  color: var(--stat-accent, var(--primary));
+}
+.lr-stat-value {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.4px;
+  line-height: 1.1;
+}
+.lr-stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ------------------------------------------------------------- Toolbar --- */
+.lr-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.lr-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  flex-wrap: wrap;
+}
+.lr-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 8px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.lr-seg-btn:hover { color: var(--text-main); background: var(--surface-hover); }
+.lr-seg-btn.is-active {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  box-shadow: 0 8px 18px -12px var(--primary);
+}
+.lr-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--amber);
+  color: #1a1205;
+}
+.lr-search { position: relative; flex: 1; min-width: 220px; }
+.lr-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.lr-search input { width: 100%; padding-left: 38px; }
+
+/* ---------------------------------------------------------------- Grid --- */
+.lr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 18px;
+}
+
+/* ---------------------------------------------------------------- Card --- */
+.lr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.lr-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--card-border));
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .65);
+}
+.lr-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 140% at 20% 0%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--secondary) 30%, #0b1220), #0b1220);
+}
+.lr-cover img { width: 100%; height: 100%; object-fit: cover; }
+.lr-cover-glyph {
+  font-size: 44px;
+  line-height: 1;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .45));
+}
+.lr-cover-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 20px);
+}
+.lr-cover-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.lr-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 15px 16px 16px;
+  flex: 1;
+}
+.lr-card-title {
+  font-family: var(--font-head);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lr-card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lr-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lr-byline { display: flex; align-items: center; gap: 10px; }
+.lr-ava {
+  width: 34px; height: 34px; flex: 0 0 34px;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+.lr-byline-name { font-weight: 600; font-size: 13.5px; }
+.lr-byline-sub { font-size: 11.5px; color: var(--text-faint); }
+.lr-media { width: 100%; border-radius: var(--radius-md); background: #000; }
+.lr-card-media { padding: 0 16px 12px; }
+.lr-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid var(--divider);
+}
+.lr-inline-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.lr-inline-stats span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Comments drawer inside a student card. */
+.lr-comments {
+  margin: 10px 16px 16px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+}
+.lr-comment {
+  display: flex;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.lr-comment:last-child { border-bottom: 0; }
+
+/* ----------------------------------------------------------- Empty/skel -- */
+.lr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 56px 24px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--card-border);
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--card-bg) 60%, transparent);
+}
+.lr-empty-ico {
+  width: 58px; height: 58px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--surface-hover);
+  color: var(--text-faint);
+}
+.lr-empty-title { font-weight: 700; font-size: 15px; color: var(--text-main); }
+.lr-empty-hint { font-size: 13px; line-height: 1.55; max-width: 360px; }
+
+.lr-skel-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  overflow: hidden;
+}
+.lr-skel {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-hover);
+}
+.lr-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text-main) 8%, transparent), transparent);
+  animation: lrShimmer 1.3s ease-in-out infinite;
+}
+@keyframes lrShimmer { to { transform: translateX(100%); } }
+
+/* --------------------------------------------------------- Review panel -- */
+.lr-panel {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+.lr-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--divider);
+}
+.lr-panel-head h3 {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+}
+.lr-panel-head .lr-sub { font-size: 12.5px; color: var(--text-muted); }
+.lr-panel-body { padding: 6px 8px 8px; }
+
+/* --------------------------------------------------------- Video (reels) - */
+.lr-reels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.lr-reel {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--glass-shadow);
+  background: #000;
+  transition: transform .18s ease, border-color .18s ease;
+}
+.lr-reel:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 40%, var(--card-border)); }
+.lr-reel video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
+.lr-reel-overlay {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 44px 14px 14px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .88));
+}
+.lr-reel-user { font-weight: 700; font-size: 13.5px; color: #fff; opacity: .92; }
+.lr-reel-title { font-size: 13px; color: #fff; margin-top: 3px; line-height: 1.4; }
+
+.lr-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+/* ------------------------------------------------------------- Notice ---- */
+.lr-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, transparent);
+  background: var(--tint-amber);
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .lr-hero { padding: 22px 20px; }
+  .lr-hero-title { font-size: var(--text-2xl); }
+  .lr-search { min-width: 100%; }
+}

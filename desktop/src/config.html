@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam Center configuration</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px;
+      background: radial-gradient(1200px 600px at 20% 0%, #1e293b 0%, #0f172a 55%, #0b1120 100%);
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 30px 26px;
+      border: 1px solid rgba(148, 163, 184, .25);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, .82);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+    }
+    .card.narrow { max-width: 520px; margin-top: 12vh; }
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, .12);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -.02em; }
+    h2 {
+      margin: 22px 0 12px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, .18);
+      font-size: 15px;
+      color: #bae6fd;
+    }
+    p { margin: 0 0 16px; color: #94a3b8; font-size: 13px; line-height: 1.55; }
+    label.field { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    input[type="text"], input[type="url"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid rgba(148, 163, 184, .35);
+      border-radius: 10px;
+      background: rgba(2, 6, 23, .7);
+      color: #f8fafc;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, .18);
+    }
+    .hint { margin: 6px 0 0; font-size: 11px; color: #64748b; line-height: 1.45; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: #dfe7f3;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .check input { margin: 2px 0 0; accent-color: #38bdf8; }
+    .check small { display: block; margin-top: 2px; color: #64748b; font-size: 11px; }
+    .full { grid-column: 1 / -1; }
+    .banner {
+      margin: 0 0 16px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, .28);
+      background: rgba(56, 189, 248, .08);
+      color: #bae6fd;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .error { min-height: 20px; margin: 10px 0 4px; color: #fca5a5; font-size: 13px; }
+    .success { min-height: 20px; margin: 10px 0 4px; color: #86efac; font-size: 13px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #04121f;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: rgba(148, 163, 184, .16);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, .3);
+    }
+    button.ghost {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, .25);
+    }
+    button:disabled { opacity: .6; cursor: progress; }
+    .import-box {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, .25);
+      border-radius: 12px;
+      background: rgba(2, 6, 23, .45);
+    }
+    .import-box input { margin-bottom: 10px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 700px) {
+      .grid, .checks { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card narrow" id="lockView" hidden>
+    <span class="badge">Protected configuration</span>
+    <h1>Unlock Exam Center configuration</h1>
+    <p id="lockReason">Enter the admin password to view or change this computer&rsquo;s exam settings.</p>
+    <label class="field" for="unlockPassword">Admin password</label>
+    <input id="unlockPassword" type="password" autocomplete="current-password" spellcheck="false">
+    <p class="error" id="unlockError" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="unlockBtn">Unlock configuration</button>
+      <button type="button" class="ghost" id="lockCloseBtn">Close</button>
+    </div>
+  </main>
+
+  <main class="card" id="editorView" hidden>
+    <span class="badge">Exam Center</span>
+    <h1>Secure configuration</h1>
+    <p id="editorIntro">
+      These settings mirror the enforceable parts of Safe Exam Browser&rsquo;s
+      configuration. Changes are encrypted with the admin password before they
+      are written to this computer.
+    </p>
+    <div class="banner" id="storedBanner" hidden>
+      Unsaved changes only: Save configuration to encrypt and apply them.
+    </div>
+    <form id="configForm" novalidate>
+      <h2>School server / start URL</h2>
+      <div class="grid">
+        <div class="full">
+          <label class="field" for="serverUrl">Server address (optional)</label>
+          <input id="serverUrl" type="url" inputmode="url" spellcheck="false"
+                 placeholder="https://exams.school.edu.et">
+          <p class="hint">
+            Leave blank to use the address saved on the setup screen. When set,
+            this protected address overrides the setup screen and is the app&rsquo;s
+            start origin.
+          </p>
+        </div>
+      </div>
+
+      <h2>Exam window &amp; kiosk</h2>
+      <div class="checks">
+        <label class="check">
+          <input type="checkbox" id="kiosk">
+          <span>Start in kiosk mode<small>Fullscreen, locked-down exam window.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="fullscreen">
+          <span>Fullscreen window<small>Use the whole primary display.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="alwaysOnTop">
+          <span>Keep above other apps while sitting is active<small>Pulls the paper back in front on focus loss.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="hideTaskbar">
+          <span>Hide from taskbar while sitting is active<small>Best effort inside the app.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="lockDuringExam">
+          <span>Lock the window during an active exam<small>Kiosk, refocus and app-switch shortcut blocking.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="blockCloseDuringExam">
+          <span>Block closing before submission<small>Forced exits are still reported on next launch.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="contentProtection">
+          <span>Block screenshots and screen recording<small>Electron content protection (best effort).</small></span>
+        </label>
+      </div>
+
+      <h2>Browser, navigation &amp; shortcuts</h2>
+      <div class="checks">
+        <label class="check">
+          <input type="checkbox" id="blockShortcuts">
+          <span>Block keyboard escape shortcuts<small>F12, F5, F11, Ctrl+R/P/T/N/W, Alt+F4/Tab, Windows key, zoom.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="allowDevTools">
+          <span>Allow developer tools<small>Normally off in a lab.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="allowReload">
+          <span>Allow page reload (F5 / Ctrl+R)<small>May drop unflushed answers.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="allowZoom">
+          <span>Allow zoom shortcuts<small>Ctrl+Plus / Minus / 0.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="allowPrint">
+          <span>Allow printing (Ctrl+P)<small>Off by default.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="allowDownloads">
+          <span>Allow file downloads<small>Off by default.</small></span>
+        </label>
+        <label class="check full">
+          <input type="checkbox" id="allowExternalNavigation">
+          <span>Allow navigation to extra origins<small>The school origin is always allowed; new windows/popups stay blocked.</small></span>
+        </label>
+        <div class="full">
+          <label class="field" for="allowedOrigins">Additional allowed origins</label>
+          <textarea id="allowedOrigins" spellcheck="false"
+                    placeholder="https://sso.school.edu.et&#10;https://exams2.school.edu.et"></textarea>
+          <p class="hint">One http(s) origin per line. Only used when extra-origin navigation is enabled.</p>
+        </div>
+      </div>
+
+      <h2>Clipboard</h2>
+      <div class="checks">
+        <label class="check">
+          <input type="checkbox" id="allowCopy">
+          <span>Allow copy (Ctrl+C)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="allowCut">
+          <span>Allow cut (Ctrl+X)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="allowPaste">
+          <span>Allow paste (Ctrl+V)</span>
+        </label>
+      </div>
+
+      <h2>Camera monitoring</h2>
+      <div class="checks">
+        <label class="check">
+          <input type="checkbox" id="cameraEnabled">
+          <span>Enable camera monitoring<small>Runs only during proctored sittings.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="phoneDetection">
+          <span>Detect phones<small>Saves a still + proctor event on confirmed phone.</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="coverDetection">
+          <span>Detect covered / blocked / frozen camera<small>Reports tampering or camera switch-off.</small></span>
+        </label>
+      </div>
+
+      <h2>Network / proxy</h2>
+      <div class="grid">
+        <div>
+          <label class="field" for="proxyMode">Proxy mode</label>
+          <select id="proxyMode">
+            <option value="system">Use system proxy</option>
+            <option value="direct">Direct connection (no proxy)</option>
+            <option value="fixed">Fixed proxy rules</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="proxyRules">Proxy rules</label>
+          <input id="proxyRules" type="text" spellcheck="false"
+                 placeholder="http=127.0.0.1:3128;https=127.0.0.1:3128">
+        </div>
+        <div class="full">
+          <label class="field" for="proxyBypass">Proxy bypass list</label>
+          <input id="proxyBypass" type="text" spellcheck="false"
+                 placeholder="localhost,127.0.0.1,*.school.edu.et">
+          <p class="hint">Required only for Fixed proxy mode. Chromium proxy rules syntax is used.</p>
+        </div>
+      </div>
+
+      <h2>Admin password</h2>
+      <div id="initialPasswordBox" hidden>
+        <p class="hint" style="margin-bottom:12px">
+          This file does not exist yet. Set an admin password (at least 8 characters)
+          to protect it. The password is never stored; losing it requires deleting
+          and reconfiguring the file as a local administrator.
+        </p>
+        <div class="grid">
+          <div>
+            <label class="field" for="initialPassword">Admin password</label>
+            <input id="initialPassword" type="password" autocomplete="new-password">
+          </div>
+          <div>
+            <label class="field" for="initialConfirm">Confirm password</label>
+            <input id="initialConfirm" type="password" autocomplete="new-password">
+          </div>
+        </div>
+      </div>
+      <div id="changePasswordBox" hidden>
+        <p class="hint" style="margin-bottom:12px">
+          Leave these blank to keep the current admin password. Fill them to change it.
+        </p>
+        <div class="grid">
+          <div>
+            <label class="field" for="newPassword">New admin password (optional)</label>
+            <input id="newPassword" type="password" autocomplete="new-password">
+          </div>
+          <div>
+            <label class="field" for="newConfirm">Confirm new password</label>
+            <input id="newConfirm" type="password" autocomplete="new-password">
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="saveBtn">Save configuration</button>
+        <button type="button" class="secondary" id="importBtn">Import protected file…</button>
+        <button type="button" class="secondary" id="exportBtn">Export protected file…</button>
+        <button type="button" class="ghost" id="closeBtn">Close</button>
+      </div>
+
+      <div class="import-box" id="importBox" hidden>
+        <p class="hint" id="importHint" style="margin-bottom:10px"></p>
+        <label class="field" for="importPassword">Password for imported file</label>
+        <input id="importPassword" type="password" autocomplete="off">
+        <div class="actions" style="margin-top:10px">
+          <button type="button" id="confirmImportBtn">Import into editor</button>
+          <button type="button" class="ghost" id="cancelImportBtn">Cancel</button>
+        </div>
+      </div>
+
+      <p class="error" id="formError" role="alert"></p>
+      <p class="success" id="formSuccess" role="status"></p>
+    </form>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const lockView = $('lockView');
+    const editorView = $('editorView');
+    const lockReason = $('lockReason');
+    const unlockPassword = $('unlockPassword');
+    const unlockError = $('unlockError');
+    const unlockBtn = $('unlockBtn');
+    const formError = $('formError');
+    const formSuccess = $('formSuccess');
+    const initialPasswordBox = $('initialPasswordBox');
+    const changePasswordBox = $('changePasswordBox');
+    const importBox = $('importBox');
+    const importHint = $('importHint');
+
+    let configured = false;
+    let unlockedPassword = '';
+    let minPasswordLength = 8;
+    let defaults = null;
+
+    const checkboxKeys = [
+      'kiosk', 'fullscreen', 'alwaysOnTop', 'hideTaskbar', 'lockDuringExam',
+      'blockCloseDuringExam', 'contentProtection', 'blockShortcuts',
+      'allowDevTools', 'allowReload', 'allowZoom', 'allowPrint', 'allowDownloads',
+      'allowExternalNavigation', 'allowCopy', 'allowCut', 'allowPaste',
+      'cameraEnabled', 'phoneDetection', 'coverDetection'
+    ];
+
+    function showView(view) {
+      lockView.hidden = view !== 'lock';
+      editorView.hidden = view !== 'editor';
+      if (view === 'lock') {
+        unlockPassword.value = '';
+        unlockError.textContent = '';
+        setTimeout(() => unlockPassword.focus(), 30);
+      }
+    }
+
+    function clearMessages() {
+      formError.textContent = '';
+      formSuccess.textContent = '';
+    }
+
+    function showError(message) {
+      formError.textContent = message || 'Could not complete that action.';
+      formSuccess.textContent = '';
+    }
+
+    function showSuccess(message) {
+      formSuccess.textContent = message || '';
+      formError.textContent = '';
+    }
+
+    function syncProxyFields() {
+      const fixed = $('proxyMode').value === 'fixed';
+      $('proxyRules').disabled = !fixed;
+      $('proxyBypass').disabled = !fixed;
+    }
+
+    function fillForm(config) {
+      const safe = config || defaults || {};
+      const win = safe.examWindow || {};
+      const browser = safe.browser || {};
+      const clipboard = safe.clipboard || {};
+      const camera = safe.camera || {};
+      const network = safe.network || {};
+
+      $('serverUrl').value = safe.serverUrl || '';
+      $('kiosk').checked = win.kiosk !== false;
+      $('fullscreen').checked = win.fullscreen !== false;
+      $('alwaysOnTop').checked = win.alwaysOnTop !== false;
+      $('hideTaskbar').checked = win.hideTaskbar !== false;
+      $('lockDuringExam').checked = win.lockDuringExam !== false;
+      $('blockCloseDuringExam').checked = win.blockCloseDuringExam !== false;
+      $('contentProtection').checked = win.contentProtection !== false;
+
+      $('blockShortcuts').checked = browser.blockShortcuts !== false;
+      $('allowDevTools').checked = browser.allowDevTools === true;
+      $('allowReload').checked = browser.allowReload === true;
+      $('allowZoom').checked = browser.allowZoom === true;
+      $('allowPrint').checked = browser.allowPrint === true;
+      $('allowDownloads').checked = browser.allowDownloads === true;
+      $('allowExternalNavigation').checked = browser.allowExternalNavigation === true;
+      $('allowedOrigins').value = Array.isArray(browser.allowedOrigins)
+        ? browser.allowedOrigins.join('\n')
+        : '';
+
+      $('allowCopy').checked = clipboard.allowCopy !== false;
+      $('allowCut').checked = clipboard.allowCut !== false;
+      $('allowPaste').checked = clipboard.allowPaste !== false;
+
+      $('cameraEnabled').checked = camera.enabled !== false;
+      $('phoneDetection').checked = camera.phoneDetection !== false;
+      $('coverDetection').checked = camera.coverDetection !== false;
+
+      $('proxyMode').value = ['system', 'direct', 'fixed'].includes(network.proxyMode)
+        ? network.proxyMode
+        : 'system';
+      $('proxyRules').value = network.proxyRules || '';
+      $('proxyBypass').value = network.proxyBypass || '';
+      syncProxyFields();
+    }
+
+    function readForm() {
+      const origins = $('allowedOrigins').value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+      return {
+        serverUrl: $('serverUrl').value.trim(),
+        examWindow: {
+          kiosk: $('kiosk').checked,
+          fullscreen: $('fullscreen').checked,
+          alwaysOnTop: $('alwaysOnTop').checked,
+          hideTaskbar: $('hideTaskbar').checked,
+          lockDuringExam: $('lockDuringExam').checked,
+          blockCloseDuringExam: $('blockCloseDuringExam').checked,
+          contentProtection: $('contentProtection').checked
+        },
+        browser: {
+          blockShortcuts: $('blockShortcuts').checked,
+          allowDevTools: $('allowDevTools').checked,
+          allowReload: $('allowReload').checked,
+          allowZoom: $('allowZoom').checked,
+          allowPrint: $('allowPrint').checked,
+          allowDownloads: $('allowDownloads').checked,
+          allowExternalNavigation: $('allowExternalNavigation').checked,
+          allowedOrigins: origins
+        },
+        clipboard: {
+          allowCopy: $('allowCopy').checked,
+          allowCut: $('allowCut').checked,
+          allowPaste: $('allowPaste').checked
+        },
+        camera: {
+          enabled: $('cameraEnabled').checked,
+          phoneDetection: $('phoneDetection').checked,
+          coverDetection: $('coverDetection').checked
+        },
+        network: {
+          proxyMode: $('proxyMode').value,
+          proxyRules: $('proxyRules').value.trim(),
+          proxyBypass: $('proxyBypass').value.trim()
+        }
+      };
+    }
+
+    function applyMode() {
+      initialPasswordBox.hidden = configured;
+      changePasswordBox.hidden = !configured;
+      $('initialPassword').value = '';
+      $('initialConfirm').value = '';
+      $('newPassword').value = '';
+      $('newConfirm').value = '';
+      $('storedBanner').hidden = true;
+    }
+
+    function openEditor(config, password, alreadyConfigured) {
+      configured = alreadyConfigured;
+      unlockedPassword = password || '';
+      clearMessages();
+      fillForm(config);
+      applyMode();
+      showView('editor');
+    }
+
+    async function unlock() {
+      const password = unlockPassword.value;
+      if (!password) {
+        unlockError.textContent = 'Enter the admin password.';
+        return;
+      }
+      unlockBtn.disabled = true;
+      unlockError.textContent = '';
+      try {
+        const result = await window.examConfig.unlock(password);
+        if (!result || !result.ok) {
+          unlockError.textContent = (result && result.error) || 'Could not unlock the configuration.';
+          return;
+        }
+        openEditor(result.config, password, true);
+      } catch {
+        unlockError.textContent = 'Could not unlock the configuration.';
+      } finally {
+        unlockBtn.disabled = false;
+      }
+    }
+
+    async function save(event) {
+      event.preventDefault();
+      clearMessages();
+      const saveBtn = $('saveBtn');
+
+      let newPassword = '';
+      if (!configured) {
+        const first = $('initialPassword').value;
+        const confirm = $('initialConfirm').value;
+        if (first.length < minPasswordLength) {
+          showError('Admin password must be at least ' + minPasswordLength + ' characters.');
+          return;
+        }
+        if (first !== confirm) {
+          showError('The admin password confirmation does not match.');
+          return;
+        }
+        newPassword = first;
+      } else {
+        const first = $('newPassword').value;
+        const confirm = $('newConfirm').value;
+        if (first || confirm) {
+          if (first.length < minPasswordLength) {
+            showError('New admin password must be at least ' + minPasswordLength + ' characters.');
+            return;
+          }
+          if (first !== confirm) {
+            showError('The new admin password confirmation does not match.');
+            return;
+          }
+          newPassword = first;
+        }
+      }
+
+      const usedPassword = newPassword || unlockedPassword;
+      saveBtn.disabled = true;
+      try {
+        const result = await window.examConfig.save({
+          config: readForm(),
+          currentPassword: configured ? unlockedPassword : '',
+          newPassword
+        });
+        if (!result || !result.ok) {
+          showError((result && result.error) || 'Could not save the configuration.');
+          return;
+        }
+        configured = true;
+        unlockedPassword = usedPassword;
+        $('initialPassword').value = '';
+        $('initialConfirm').value = '';
+        $('newPassword').value = '';
+        $('newConfirm').value = '';
+        applyMode();
+        showSuccess('Configuration saved and encrypted. Restart Exam Center to apply server, window, shortcut and network changes.');
+      } catch {
+        showError('Could not save the configuration.');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function startImport() {
+      clearMessages();
+      try {
+        const picked = await window.examConfig.pickImport();
+        if (!picked || !picked.ok) {
+          if (picked && !picked.canceled) showError(picked.error || 'Could not open that file.');
+          return;
+        }
+        importHint.textContent = 'Selected ' + picked.fileName + '. Enter the admin password that protects that file.';
+        $('importPassword').value = '';
+        importBox.hidden = false;
+        $('importPassword').focus();
+      } catch {
+        showError('Could not open a configuration file.');
+      }
+    }
+
+    async function confirmImport() {
+      clearMessages();
+      const password = $('importPassword').value;
+      if (!password) {
+        showError('Enter the password for the imported configuration file.');
+        return;
+      }
+      $('confirmImportBtn').disabled = true;
+      try {
+        const result = await window.examConfig.importFile(password);
+        if (!result || !result.ok) {
+          showError((result && result.error) || 'Could not import that configuration file.');
+          return;
+        }
+        fillForm(result.config);
+        importBox.hidden = true;
+        $('storedBanner').hidden = false;
+        showSuccess('Imported configuration loaded into the editor. Save configuration to encrypt and apply it on this computer.');
+      } catch {
+        showError('Could not import that configuration file.');
+      } finally {
+        $('confirmImportBtn').disabled = false;
+      }
+    }
+
+    async function exportFile() {
+      clearMessages();
+      try {
+        const result = await window.examConfig.exportFile();
+        if (!result || !result.ok) {
+          if (result && !result.canceled) showError(result.error || 'Could not export the configuration.');
+          return;
+        }
+        showSuccess('Exported the saved protected configuration as ' + result.fileName + '.');
+      } catch {
+        showError('Could not export the configuration.');
+      }
+    }
+
+    async function init() {
+      try {
+        const status = await window.examConfig.status();
+        configured = !!(status && status.configured);
+        minPasswordLength = (status && status.minPasswordLength) || 8;
+        defaults = status && status.defaults ? status.defaults : null;
+        if (configured) {
+          lockReason.textContent = (status && status.reason)
+            || 'Enter the admin password to view or change this computer’s exam settings.';
+          showView('lock');
+          return;
+        }
+        openEditor(defaults, '', false);
+      } catch {
+        lockReason.textContent = 'Could not read the Exam Center configuration status.';
+        showView('lock');
+      }
+    }
+
+    unlockBtn.addEventListener('click', unlock);
+    $('lockCloseBtn').addEventListener('click', () => window.examConfig.close());
+    unlockPassword.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        void unlock();
+      }
+    });
+    $('configForm').addEventListener('submit', save);
+    $('proxyMode').addEventListener('change', syncProxyFields);
+    $('importBtn').addEventListener('click', startImport);
+    $('confirmImportBtn').addEventListener('click', confirmImport);
+    $('cancelImportBtn').addEventListener('click', () => {
+      importBox.hidden = true;
+      $('importPassword').value = '';
+    });
+    $('exportBtn').addEventListener('click', exportFile);
+    $('closeBtn').addEventListener('click', () => window.examConfig.close());
+    document.querySelectorAll('input, select, textarea').forEach((el) => {
+      if (el.closest('#lockView')) return;
+      el.addEventListener('input', () => { $('storedBanner').hidden = true; });
+      el.addEventListener('change', () => { $('storedBanner').hidden = true; });
+    });
+
+    void init();
+  </script>
+</body>
+</html>

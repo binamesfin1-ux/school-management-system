@@ -1,0 +1,29 @@
+{
+  "name": "eduos",
+  "version": "1.0.0",
+  "description": "EduOS — Smart School Result Management System",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "client": "npm run dev --prefix client",
+    "server": "npm run dev --prefix server",
+    "ngrok": "ngrok http 5173",
+    "seed": "npm run seed --prefix server",
+    "migrate": "npm run migrate --prefix server",
+    "migrate:status": "npm run migrate:status --prefix server",
+    "migrate:down": "npm run migrate:down --prefix server",
+    "test-email": "npm run test-email --prefix server",
+    "build": "npm run build --prefix client",
+    "lint": "oxlint client/src server/src server/test",
+    "test": "node --test --test-concurrency=1 server/test/*.test.js",
+    "check": "oxlint client/src server/src server/test && node --test --test-concurrency=1 server/test/*.test.js",
+    "install-all": "cd client && npm install && cd ../server && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "oxlint": "^0.15.0"
+  },
+  "dependencies": {
+    "@supabase/server": "^1.9.1"
+  }
+}

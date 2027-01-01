@@ -1,0 +1,29 @@
+/* Shared Markdown + KaTeX styling. Imported by Markdown.jsx so every screen
+   that renders AI or question text (chat, quizzes, exams, tools) gets the same
+   readable maths without depending on the studio page's stylesheet. */
+.studio-md { font-size: inherit; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+.studio-md > *:first-child { margin-top: 0; }
+.studio-md > *:last-child { margin-bottom: 0; }
+.studio-md p { margin: 0 0 10px; white-space: pre-wrap; }
+.studio-md h1, .studio-md h2, .studio-md h3, .studio-md h4 { font-family: var(--font-head); line-height: 1.3; margin: 14px 0 8px; }
+.studio-md h1 { font-size: 18px; } .studio-md h2 { font-size: 16px; } .studio-md h3 { font-size: 14.5px; }
+.studio-md ul, .studio-md ol { margin: 0 0 10px; padding-left: 22px; }
+.studio-md li { margin: 3px 0; white-space: pre-wrap; }
+.studio-md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; padding: 2px 5px; border-radius: 6px; background: var(--track); }
+.studio-md pre { background: var(--track); padding: 12px 14px; border-radius: 10px; overflow-x: auto; margin: 0 0 10px; }
+.studio-md pre code { padding: 0; background: none; }
+.studio-md blockquote { margin: 0 0 10px; padding: 4px 14px; border-left: 3px solid var(--primary); color: var(--text-muted); }
+.studio-md a { color: var(--primary); }
+.studio-md-tablewrap { overflow-x: auto; margin: 0 0 10px; }
+.studio-md table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.studio-md th, .studio-md td { border: 1px solid var(--card-border); padding: 6px 10px; text-align: left; }
+.studio-md th { background: var(--track); }
+.studio-md hr { border: none; border-top: 1px solid var(--divider); margin: 14px 0; }
+.studio-md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 8px 0; }
+.studio-md .katex { font-size: 1.05em; }
+
+/* Inline form for a single field: question text, option, explanation, etc.
+   Keeps the surrounding font size/line height and stays on the text baseline. */
+.studio-md-inline { display: inline; line-height: inherit; white-space: pre-wrap; }
+.studio-md-inline .studio-md-p { display: inline; }
+.studio-md-inline .katex-display { display: inline-block; max-width: 100%; margin: 2px 0; }

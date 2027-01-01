@@ -1,0 +1,11 @@
+/* Styles the Notification Center page needs on its own: it is rendered by
+   every portal, so it cannot depend on a layout's stylesheet being loaded. */
+
+.nc-dl-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; margin-top: 16px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+  border-radius: 10px; text-decoration: none; color: var(--primary);
+  font-size: 14px; font-weight: 500;
+}
+.nc-dl-card:hover { background: rgba(255,255,255,0.08); }

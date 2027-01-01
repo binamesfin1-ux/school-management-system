@@ -1,0 +1,668 @@
+/* ==========================================================================
+   Design tokens
+
+   Dark is the default so the app keeps its original look when no theme has
+   been chosen. [data-theme='light'] on <html> overrides the same token names,
+   so every component themes itself from variables alone — no component needs
+   to know which theme is active.
+   ========================================================================== */
+
+:root {
+  /* Brand — shared by both themes */
+  --primary:#3b82f6;
+  --primary-hover:#2563eb;
+  --secondary:#8b5cf6;
+  --accent:#10b981;
+  --danger:#ef4444;
+  --amber:#f59e0b;
+  --success:#10b981;
+  --warning:#f59e0b;
+  --info:#3b82f6;
+  --neon:#00f5ff;
+
+  /* Surfaces */
+  --bg-base:#0f172a;
+  --bg-glow:#1e1b4b;
+  --card-bg:rgba(30,41,59,0.7);
+  --card-border:rgba(255,255,255,0.1);
+  --input-bg:rgba(15,23,42,0.8);
+  --surface-navy:rgba(15,23,42,0.92);
+  --surface-translucent:rgba(15,23,42,0.6);
+  --surface-raised:rgba(30,41,59,0.95);
+  --surface-hover:rgba(255,255,255,0.06);
+  --divider:rgba(255,255,255,0.05);
+
+  /* Text */
+  --text-main:#f8fafc;
+  --text:#f8fafc;
+  --text-muted:#94a3b8;
+  --text-faint:#64748b;
+  --on-accent:#0f172a;
+
+  /* Effects */
+  --glass-shadow:0 8px 32px 0 rgba(0,0,0,0.37);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.25);
+  --ring:rgba(59,130,246,0.35);
+  --track:rgba(255,255,255,0.15);
+
+  /* Status tints */
+  --tint-green:rgba(16,185,129,0.15);
+  --tint-red:rgba(239,68,68,0.15);
+  --tint-blue:rgba(59,130,246,0.15);
+  --tint-amber:rgba(245,158,11,0.15);
+
+  /* Spacing scale (4px base) */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-10:40px;
+  --space-12:48px;
+
+  /* Radius scale */
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:20px;
+  --radius-pill:999px;
+
+  /* Typography scale */
+  --text-xs:11px;
+  --text-sm:12.5px;
+  --text-md:14px;
+  --text-lg:16px;
+  --text-xl:20px;
+  --text-2xl:26px;
+  --text-3xl:32px;
+  --font-head:'Outfit', sans-serif;
+  --font-body:'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Focus & elevation */
+  --focus-ring:0 0 0 3px var(--ring);
+  --focus-ring-offset:2px;
+
+  color-scheme:dark;
+}
+
+[data-theme='light'] {
+  /* Deepened for contrast against white surfaces */
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --secondary:#7c3aed;
+  --accent:#059669;
+  --danger:#dc2626;
+  --amber:#b45309;
+  --success:#059669;
+  --warning:#b45309;
+  --info:#2563eb;
+
+  --bg-base:#eef2f7;
+  --bg-glow:#dbe4f5;
+  --card-bg:rgba(255,255,255,0.86);
+  --card-border:rgba(15,23,42,0.1);
+  --input-bg:#ffffff;
+  --surface-navy:rgba(255,255,255,0.95);
+  --surface-translucent:rgba(255,255,255,0.7);
+  --surface-raised:rgba(255,255,255,0.98);
+  --surface-hover:rgba(15,23,42,0.04);
+  --divider:rgba(15,23,42,0.07);
+
+  --text-main:#0f172a;
+  --text:#0f172a;
+  --text-muted:#55637a;
+  --text-faint:#7b8798;
+  --on-accent:#ffffff;
+
+  --glass-shadow:0 8px 28px rgba(15,23,42,0.09);
+  --shadow-sm:0 2px 8px rgba(15,23,42,0.07);
+  --ring:rgba(37,99,235,0.25);
+  --track:rgba(15,23,42,0.12);
+
+  --tint-green:rgba(5,150,105,0.12);
+  --tint-red:rgba(220,38,38,0.12);
+  --tint-blue:rgba(37,99,235,0.12);
+  --tint-amber:rgba(180,83,9,0.14);
+
+  color-scheme:light;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg-base);
+  background-image:radial-gradient(circle at top right, var(--bg-glow), var(--bg-base));
+  background-attachment:fixed;
+  min-height:100vh;
+  color:var(--text-main);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .25s ease, color .25s ease;
+  /* Never let a too-wide child turn the page into a horizontally scrolling
+     surface. Body overflow is propagated to the viewport, so this keeps every
+     sticky top bar pinned in place instead of dragging sideways with content. */
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,h5 { font-family:var(--font-head); color:var(--text-main); line-height:1.3; }
+a { color:var(--primary); text-decoration:none; }
+a:hover { color:var(--primary-hover); }
+button { cursor:pointer; font-family:inherit; }
+
+/* Every interactive element shows the same visible focus ring, so keyboard
+   users always know where they are no matter the component or theme. Text
+   fields keep their existing border + ring treatment below instead. */
+:where(a, button, [tabindex]):focus-visible {
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+  box-shadow:none;
+}
+
+::selection { background:color-mix(in srgb, var(--primary) 30%, transparent); color:var(--text-main); }
+input,select,textarea {
+  background:var(--input-bg);
+  border:1px solid var(--card-border);
+  color:var(--text-main);
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:14px;
+  font-family:inherit;
+  width:100%;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--ring);
+}
+/* Radios and checkboxes are toggles, not text fields. The rule above gives every
+   input width:100% and 10px/12px padding, which turned each one into a full-width
+   box that spilled out of its flex cell and sat on top of whatever was next to
+   it. Reset them back to their native size so a Yes/No pair stays inline. */
+input[type="radio"],input[type="checkbox"] {
+  width:auto;
+  min-width:0;
+  flex:0 0 auto;
+  margin:0;
+  padding:0;
+  height:auto;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  accent-color:var(--primary);
+}
+input[type="radio"]:focus-visible,input[type="checkbox"]:focus-visible {
+  box-shadow:0 0 0 3px var(--ring);
+  outline:none;
+}
+textarea { resize:vertical; }
+select option { background:var(--surface-navy); color:var(--text-main); }
+
+/* Glass card */
+.glass {
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  border-radius:16px;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:var(--glass-shadow);
+}
+
+/* Buttons */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:none;
+  border-radius:var(--radius-md, 10px);
+  padding:10px 18px;
+  font-size:14px;
+  font-weight:600;
+  font-family:var(--font-body);
+  line-height:1.2;
+  color:#fff;
+  text-decoration:none;
+  cursor:pointer;
+  white-space:nowrap;
+  box-shadow:0 1px 2px rgba(0,0,0,.12);
+  transition:transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease;
+}
+.btn:hover { transform:translateY(-1px); opacity:.94; box-shadow:0 6px 16px -8px color-mix(in srgb, var(--primary) 45%, transparent); }
+.btn:active { transform:translateY(0); }
+.btn-primary { background:linear-gradient(135deg, var(--primary), var(--secondary)); }
+.btn-danger { background:linear-gradient(135deg, #ef4444, #b91c1c); }
+.btn-success { background:linear-gradient(135deg, var(--accent), #059669); }
+.btn-amber { background:linear-gradient(135deg, #f59e0b, #d97706); }
+.btn-outline { background:color-mix(in srgb, var(--primary) 8%, transparent); border:1px solid var(--primary); color:var(--primary); box-shadow:none; }
+.btn-outline:hover { background:color-mix(in srgb, var(--primary) 16%, transparent); opacity:1; }
+.btn-ghost { background:transparent; color:var(--text-muted); box-shadow:none; }
+.btn-ghost:hover { background:var(--surface-hover); color:var(--text-main); opacity:1; }
+.btn-sm { padding:6px 12px; font-size:12px; border-radius:var(--radius-sm, 8px); }
+.btn-lg { padding:12px 22px; font-size:15px; border-radius:var(--radius-md, 10px); }
+.btn-block { width:100%; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* Animations */
+/* The final keyframe intentionally omits `transform`: with `forwards` a
+   lingering `translateY(0)` would turn every .fade-in page into a containing
+   block + stacking context, trapping position:fixed modals inside the page so
+   the sticky top bar paints over their top fields. Omitting it still animates
+   from translateY(20px) to the element's own (none) transform, but leaves no
+   transform behind once the animation ends. */
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; }
+}
+.fade-in { animation:fadeIn .5s ease forwards; }
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:.25; }
+}
+
+/* Respect vestibular-motion preferences: collapse decorative movement and
+   entrance flourishes to near-instant cross-fades. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after {
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  body { transition:none; }
+}
+
+/* Container */
+.container { max-width:1200px; margin:0 auto; padding:0 20px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:8px; height:8px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--track); border-radius:4px; }
+::-webkit-scrollbar-thumb:hover { background:var(--text-faint); }
+
+/* Utility */
+.text-muted { color:var(--text-muted); }
+.text-center { text-align:center; }
+.text-danger { color:var(--danger); }
+.mt-1 { margin-top:4px; } .mt-2 { margin-top:8px; } .mt-3 { margin-top:12px; } .mt-4 { margin-top:16px; } .mt-5 { margin-top:24px; }
+.mb-1 { margin-bottom:4px; } .mb-2 { margin-bottom:8px; } .mb-3 { margin-bottom:12px; } .mb-4 { margin-bottom:16px; }
+.flex { display:flex; } .flex-col { flex-direction:column; }
+.flex-wrap { flex-wrap:wrap; }
+.items-center { align-items:center; } .justify-between { justify-content:space-between; } .justify-end { justify-content:flex-end; }
+.gap-1 { gap:4px; } .gap-2 { gap:8px; } .gap-3 { gap:12px; } .gap-4 { gap:16px; }
+.grid { display:grid; }
+/* Flex/grid children default to min-width:auto, so a wide child (a data table,
+   a horizontally scrolling rail) pins its track to its own content width and
+   blows the layout past the viewport. Zeroing the automatic minimum lets the
+   track shrink to its container and lets the inner .table-wrap do the scrolling
+   it exists for -- which is what stops the page (and the sticky header) from
+   sliding sideways on phones. */
+.grid > *, .flex > * { min-width:0; }
+.card {
+  padding:24px;
+  border-radius:16px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:var(--glass-shadow);
+}
+.error-text { color:var(--danger); font-size:14px; }
+.success-text { color:var(--accent); font-size:14px; }
+.tag {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.4;
+  white-space:nowrap;
+}
+.tag-green { background:var(--tint-green); color:var(--accent); }
+.tag-red { background:var(--tint-red); color:var(--danger); }
+.tag-blue { background:var(--tint-blue); color:var(--primary); }
+.tag-amber { background:var(--tint-amber); color:var(--amber); }
+.tag-gray { background:var(--surface-hover); color:var(--text-muted); }
+.tag-yellow { background:var(--tint-amber); color:var(--amber); }
+.tag-dark { background:var(--surface-hover); color:var(--text-muted); border:1px solid var(--card-border); }
+
+/* Legacy alias so lessons that predate .form-* grids keep the same look. */
+.form-control { width:100%; }
+
+@media (max-width:768px) {
+  .grid { grid-template-columns:1fr !important; }
+}
+
+/* Phones: tighten the generous desktop card padding so dashboard cards use the
+   width they have instead of leaving a wide empty gutter. */
+@media (max-width:640px) {
+  .card { padding:16px; }
+}
+
+/* ==========================================================================
+   Shared premium layer
+
+   The director's command centre (.dd-) and the student directory (.sp-) set
+   the product's visual language: an ambient accent glow, glassy hero headers,
+   tone-coded KPI tiles, soft panels and airy type. Their own scoped sheets
+   keep those pages exact; the rules below lift the shared primitives every
+   other portal page already uses (.page, .page-head, .panel, .stat-card,
+   .data-table, .sa-head) to the same language, so the redesign reaches the
+   whole app without a per-page rewrite.
+
+   Selectors are scoped to .shell-content and carry one extra class so they
+   win over the legacy definitions regardless of stylesheet load order, while
+   page-specific scoped sheets (sp-, dd-, pm-, fp-) still override freely.
+   ========================================================================== */
+
+:where(.shell-content) .page {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 1540px;
+  margin-inline: auto;
+  padding-bottom: 20px;
+}
+
+:where(.shell-content) .page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -70px;
+  left: 3%;
+  width: 54%;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 14%, transparent), transparent);
+  pointer-events: none;
+  filter: blur(8px);
+}
+
+/* --------------------------------------------------------------- Page hero */
+
+.shell-content .page-head,
+.shell-content .sa-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 22px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(120% 190% at 0% 0%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 58%),
+    radial-gradient(110% 170% at 100% 0%, color-mix(in srgb, var(--secondary) 11%, transparent), transparent 55%),
+    var(--card-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.shell-content .page-head::after,
+.shell-content .sa-head::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -140px;
+  right: -70px;
+  width: 420px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 15%, transparent), transparent);
+  pointer-events: none;
+}
+
+.shell-content .page-head > div:first-child,
+.shell-content .sa-head > div:first-child { min-width: 0; }
+
+.shell-content .page-head .page-title,
+.shell-content .page-head > h1,
+.shell-content .page-head > h2,
+.shell-content .page-head > div > h1,
+.shell-content .page-head > div > h2,
+.shell-content .sa-head h1 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(23px, 2.7vw, 33px);
+  font-weight: 750;
+  letter-spacing: -.03em;
+  line-height: 1.08;
+}
+
+.shell-content .page-head p,
+.shell-content .sa-head p {
+  margin: 7px 0 0;
+  max-width: 720px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.shell-content .page-head .page-kicker { margin-bottom: 8px; }
+
+.shell-content .page-head .btn,
+.shell-content .sa-head .btn { min-height: 38px; }
+
+.shell-content .page-title {
+  font-family: var(--font-head);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 750;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+}
+
+.shell-content .page > .page-title:first-child { margin-bottom: 18px; }
+
+.shell-content .page-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: var(--primary);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------- Panels */
+
+.shell-content .panel,
+.shell-content .card {
+  position: relative;
+  padding: 18px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--card-bg) 92%, transparent), color-mix(in srgb, var(--surface-raised) 80%, transparent));
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.shell-content .panel-title {
+  font-family: var(--font-head);
+  font-size: 16.5px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.shell-content .panel-sub {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.shell-content .page-section {
+  color: var(--primary);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------- KPI tiles */
+
+.shell-content .stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.shell-content .stat-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 118px;
+  padding: 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--card-bg) 94%, transparent), color-mix(in srgb, var(--surface-raised) 80%, transparent));
+  box-shadow: var(--shadow-sm);
+}
+
+.shell-content .stat-card::after {
+  content: "";
+  position: absolute;
+  right: -22px;
+  bottom: -34px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--stat-accent, var(--primary));
+  opacity: .075;
+  pointer-events: none;
+}
+
+.shell-content .stat-card .stat-icon {
+  float: none;
+  order: -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--stat-accent, var(--primary)) 13%, transparent);
+  color: var(--stat-accent, var(--primary));
+}
+
+.shell-content .stat-value {
+  font-family: var(--font-head);
+  font-size: 27px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell-content .stat-label {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: .045em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------- Tables */
+
+.shell-content .data-table th {
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--card-border);
+  background: var(--surface-raised);
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.shell-content .data-table td {
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: middle;
+}
+
+.shell-content .data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--surface-raised) 93%, var(--primary) 7%);
+}
+
+.shell-content .data-table tbody tr:last-child td { border-bottom: 0; }
+
+/* --------------------------------------------------------------- Support */
+
+.shell-content .empty {
+  border: 1px dashed var(--card-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-hover) 44%, transparent);
+  padding: 34px 24px;
+}
+
+.shell-content .alert {
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.shell-content .filters,
+.shell-content .toolbar { gap: 8px; }
+
+.shell-content .filters input,
+.shell-content .filters select,
+.shell-content .toolbar input,
+.shell-content .toolbar select { height: 38px; border-radius: var(--radius-sm); }
+
+.shell-content .filters .btn,
+.shell-content .toolbar .btn { min-height: 38px; }
+
+@media (max-width: 900px) {
+  .shell-content .stat-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .shell-content .page-head,
+  .shell-content .sa-head {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .shell-content .page-head .page-title,
+  .shell-content .page-head > h1,
+  .shell-content .page-head > h2,
+  .shell-content .page-head > div > h1,
+  .shell-content .page-head > div > h2,
+  .shell-content .sa-head h1 { font-size: clamp(22px, 6vw, 28px); }
+
+  .shell-content .panel { padding: 14px; }
+}
+
+@media (max-width: 520px) {
+  .shell-content .stat-cards { grid-template-columns: minmax(0, 1fr); }
+  .shell-content .stat-card { min-height: 104px; padding: 14px; }
+  .shell-content .stat-value { font-size: 24px; }
+  .shell-content .page-head p,
+  .shell-content .sa-head p { font-size: 12.5px; }
+}

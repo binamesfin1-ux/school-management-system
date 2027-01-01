@@ -1,0 +1,438 @@
+/* ==========================================================================
+   AppShell — the one navigation every portal shares.
+
+   Every workspace (director, academics, registrar, cafeteria, parent, student,
+   platform owner) renders this shell, so the sidebar, the top bar, the account
+   menu and the responsive behaviour are identical everywhere. A portal only
+   supplies its own links, its label and (optionally) its accent colour.
+   ========================================================================== */
+
+.shell {
+  --rail-w: 264px;
+  --rail-w-collapsed: 76px;
+  /* Portals that set --portal-accent (see portal.css) theme the active state
+     from it; everyone else falls back to the brand blue. */
+  --shell-accent: var(--portal-accent, var(--primary));
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------------------------------------------------------------- Sidebar */
+
+.shell-sidebar {
+  position: fixed;
+  top: 0; bottom: 0; left: 0;
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px 14px;
+  background: var(--surface-navy);
+  border-right: 1px solid var(--card-border);
+  z-index: 60;
+  transition: width .22s ease, transform .25s ease;
+}
+.shell.is-rail .shell-sidebar { width: var(--rail-w-collapsed); }
+
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 14px;
+  min-height: 46px;
+}
+.shell-mark {
+  width: 36px; height: 36px; flex: 0 0 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 11px; color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  box-shadow: 0 6px 18px -8px var(--primary);
+  overflow: hidden;
+}
+.shell-mark img { width: 100%; height: 100%; object-fit: contain; background: var(--surface-raised); }
+.shell-brand-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.shell-brand-text strong { font-family: 'Outfit', sans-serif; font-size: 15.5px; letter-spacing: .2px; }
+.shell-brand-text small {
+  font-size: 11px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.shell-rail-toggle {
+  margin-left: auto;
+  width: 28px; height: 28px; flex: 0 0 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 1px solid var(--card-border);
+  background: transparent; color: var(--text-muted);
+  transition: background .18s, color .18s;
+}
+.shell-rail-toggle:hover { background: var(--surface-hover); color: var(--text-main); }
+
+/* Collapsed rail: the wordmark would spill past the 76px rail and paint over
+   the page, so it is dropped and the mark + toggle stack in a narrow column. */
+.shell.is-rail .shell-brand {
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 14px;
+}
+.shell.is-rail .shell-brand-text { display: none; }
+.shell.is-rail .shell-rail-toggle { margin-left: 0; }
+
+.shell-nav {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 0 -4px;
+  padding: 0 4px 8px;
+}
+.shell-group + .shell-group { margin-top: 2px; }
+.shell-group-label {
+  display: block;
+  font-size: 10px; font-weight: 800; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--text-faint);
+  padding: 14px 10px 6px;
+  white-space: nowrap; overflow: hidden;
+}
+.shell.is-rail .shell-group-label {
+  height: 1px; padding: 0; margin: 12px 8px;
+  font-size: 0; background: var(--divider); color: transparent;
+}
+
+.shell-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background .16s ease, color .16s ease;
+}
+.shell-link + .shell-link { margin-top: 1px; }
+.shell-link:hover { background: var(--surface-hover); color: var(--text-main); }
+.shell-link.active {
+  background: linear-gradient(135deg, var(--shell-accent), color-mix(in srgb, var(--shell-accent) 58%, #000));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8px 18px -12px var(--shell-accent);
+}
+.shell-link.active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 25%;
+  bottom: 25%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, var(--shell-accent) 65%, #fff);
+}
+.shell-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--shell-accent) 70%, var(--primary));
+  outline-offset: -1px;
+}
+.shell-link-icon { flex: 0 0 20px; display: inline-flex; align-items: center; justify-content: center; }
+/* The "Me" entry wears the account photo in a circle instead of a line icon. */
+.shell-link-icon .shell-avatar { font-size: 10.5px; box-shadow: 0 0 0 1px var(--card-border); }
+.shell-link-icon .shell-avatar-img { background: var(--surface-hover); }
+.shell-link-external { margin-left: auto; opacity: .55; }
+.shell.is-rail .shell-link { justify-content: center; padding: 10px; }
+.shell.is-rail .shell-link span:not(.shell-link-icon) { display: none; }
+
+/* Account block pinned to the bottom of the rail */
+.shell-avatar {
+  width: 34px; height: 34px; flex: 0 0 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700;
+  background: linear-gradient(135deg, var(--shell-accent), var(--secondary));
+}
+
+/* --------------------------------------------------------------- Main column */
+
+.shell-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  transition: margin-left .22s ease;
+}
+.shell.is-rail .shell-main { margin-left: var(--rail-w-collapsed); }
+
+.shell-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 24px;
+  background: var(--surface-navy);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--card-border);
+}
+.shell-burger {
+  display: none;
+  width: 36px; height: 36px;
+  align-items: center; justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-muted);
+}
+.shell-burger:hover { color: var(--text-main); border-color: var(--shell-accent); }
+
+.shell-context { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.shell-context strong { font-family: 'Outfit', sans-serif; font-size: 15px; }
+.shell-context span {
+  font-size: 11.5px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.shell-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.shell-icon-btn {
+  width: 36px; height: 36px; flex: 0 0 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background .16s, color .16s;
+}
+.shell-icon-btn:hover { background: var(--surface-hover); color: var(--text-main); }
+
+/* ThemeToggle ships its own bordered look; inside the top bar it should read
+   like every other ghost icon button. */
+.shell-topbar .theme-toggle.shell-icon-btn {
+  border-color: transparent;
+  background: transparent;
+  transform: none;
+}
+.shell-topbar .theme-toggle.shell-icon-btn:hover {
+  background: var(--surface-hover);
+  border-color: transparent;
+  transform: none;
+}
+
+.shell-chip-wrap { position: relative; }
+
+.shell-chip {
+  display: flex; align-items: center; gap: 9px;
+  padding: 5px 10px 5px 5px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--surface-hover);
+  max-width: 210px;
+  cursor: pointer;
+  transition: background .16s, border-color .16s;
+}
+.shell-chip:hover { border-color: var(--shell-accent); }
+.shell-chip .shell-avatar { width: 26px; height: 26px; flex-basis: 26px; font-size: 10.5px; }
+.shell-chip-meta { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.shell-chip-meta strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-chip-meta small { font-size: 10px; color: var(--text-muted); }
+.shell-chip-caret { display: inline-flex; color: var(--text-muted); }
+
+/* The account photo, when the person has set one on their Profile page. */
+.shell-avatar-img { object-fit: cover; background: var(--surface-hover); }
+
+/* Top-right account menu: identity (photo+name go to Profile), Settings, Sign out. */
+.shell-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 232px;
+  padding: 8px;
+  background: var(--surface-raised);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
+  z-index: 90;
+  animation: fadeIn .16s ease;
+}
+.shell-account-head {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 8px 8px 10px;
+  border: none;
+  border-bottom: 1px solid var(--divider);
+  margin-bottom: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s;
+}
+.shell-account-head:hover { background: var(--surface-hover); }
+.shell-account-id { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.shell-account-id strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell-account-id small { font-size: 11px; color: var(--text-muted); }
+
+.shell-account-item {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-main);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s;
+}
+.shell-account-item:hover { background: var(--surface-hover); }
+.shell-account-signout { color: var(--danger); }
+.shell-account-sep { height: 1px; background: var(--divider); margin: 6px 4px; }
+
+.shell-content { padding: 24px 26px 44px; }
+
+/* ------------------------------------------------------------ Notification */
+
+.shell-notif { position: relative; }
+.shell-bell { position: relative; }
+.shell-badge {
+  position: absolute; top: 2px; right: 2px;
+  background: var(--danger); color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 1;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--surface-navy);
+}
+
+.tray {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(460px, 70vh);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
+  z-index: 80;
+  overflow: hidden;
+  animation: fadeIn .16s ease;
+}
+.tray-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--card-border);
+}
+.tray-head h4 { font-size: 13.5px; font-weight: 700; }
+.tray-list { overflow-y: auto; padding: 4px 0; }
+.tray-item {
+  display: flex; gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--divider);
+  transition: background .14s;
+  text-align: left;
+  width: 100%;
+  background: none; border-left: 0; border-right: 0; border-top: 0;
+  color: inherit; font: inherit;
+}
+.tray-item:hover { background: var(--surface-hover); }
+.tray-item-wrap { border-bottom: 1px solid var(--divider); }
+.tray-item-wrap .tray-item { border-bottom: 0; }
+.tray-item.is-unread { background: color-mix(in srgb, var(--shell-accent) 8%, transparent); }
+.tray-item.is-warning { border-left: 3px solid var(--danger); }
+.tray-attachment {
+  display: inline-flex; align-items: center; gap: 5px;
+  max-width: calc(100% - 70px);
+  margin: 0 14px 10px 56px;
+  padding: 5px 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 7px;
+  background: var(--surface-hover);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tray-attachment:hover { color: var(--primary); }
+.tray-icon {
+  width: 32px; height: 32px; flex: 0 0 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  background: var(--surface-hover);
+  color: var(--text-muted);
+}
+.tray-body { flex: 1; min-width: 0; }
+.tray-body p {
+  font-size: 13px; line-height: 1.4; margin: 0; white-space: pre-wrap;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tray-item.is-unread .tray-body p { font-weight: 600; }
+.tray-body small { color: var(--text-muted); font-size: 11px; }
+.tray-empty { padding: 30px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+.tray-more {
+  width: 100%; justify-content: center;
+  border-top: 1px solid var(--card-border);
+  border-radius: 0; padding: 11px;
+  color: var(--primary); font-size: 13px; font-weight: 600;
+  background: none; border-left: 0; border-right: 0; border-bottom: 0;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.tray-more:hover { background: var(--surface-hover); }
+
+.shell-scrim { display: none; }
+
+/* ------------------------------------------------------------- Responsive */
+
+@media (max-width: 900px) {
+  .shell-sidebar {
+    width: min(300px, 84vw);
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+  .shell.is-rail .shell-sidebar { width: min(300px, 84vw); }
+  .shell.drawer-open .shell-sidebar {
+    transform: translateX(0);
+    box-shadow: var(--glass-shadow);
+  }
+  /* Rail mode is a desktop affordance; inside the drawer every label shows. */
+  .shell.is-rail .shell-link { justify-content: flex-start; padding: 9px 10px; }
+  .shell.is-rail .shell-link span:not(.shell-link-icon) { display: inline; }
+  .shell.is-rail .shell-group-label {
+    height: auto; padding: 14px 10px 6px; margin: 0;
+    font-size: 10px; background: none; color: var(--text-faint);
+  }
+  .shell-rail-toggle { display: none; }
+  /* The phone drawer always shows the wordmark, even if rail mode persisted. */
+  .shell.is-rail .shell-brand { flex-direction: row; gap: 10px; padding: 2px 4px 14px; }
+  .shell.is-rail .shell-brand-text { display: flex; }
+
+  .shell-main, .shell.is-rail .shell-main { margin-left: 0; }
+  .shell-burger { display: inline-flex; }
+  .shell-topbar { padding: 10px 14px; }
+  .shell-content { padding: 18px 14px 36px; }
+
+  .shell-scrim {
+    display: block;
+    position: fixed; inset: 0;
+    background: rgba(2, 6, 23, .55);
+    backdrop-filter: blur(2px);
+    z-index: 55;
+    animation: fadeIn .2s ease;
+  }
+  .shell-chip-meta { display: none; }
+  .shell-chip { padding: 3px; border: none; background: none; }
+  .shell-chip-caret { display: none; }
+}
+
+@media (max-width: 560px) {
+  .shell-context strong { font-size: 14px; }
+  .shell-content { padding: 16px 12px 32px; }
+}

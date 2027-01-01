@@ -1,0 +1,150 @@
+# LEARNING RESOURCES SUBSYSTEM - COMPREHENSIVE REPORT
+
+**Date:** Thu Oct 08 2026
+**Research Only:** No files were modified
+**Scope:** React Client + Express Server + Mongoose
+
+## 1. SERVER - Models & Data Structures
+
+### LearningResource Model (server/src/models/index.js:706-723)
+Collection: LearningResource (registered line 1490)
+
+Exact fields:
+- schoolId (ObjectId, ref: School, required: true)
+- title (String, required: true)
+- description (String, default: '')
+- source (String, default: '')
+- fileName (String, default: '')
+- filePath (String, default: '')
+- fileType (String, enum: ['book','document','video','audio','other'], default: 'document')
+- thumbnailPath (String, default: '')
+- category (String, enum: ['#books','#videos','#audios','#documents','#others'], default: '#documents')
+- uploadedByType (String, enum: ['admin','student'], default: 'student')
+- uploadedById (String, default: '')
+- uploaderName (String, default: '')
+- status (String, enum: ['pending','approved','rejected'], default: 'pending')
+- viewCount (Number, default: 0)
+- downloadCount (Number, default: 0)
+- createdAt (Date, default: Date.now)
+
+Notes: No gradeLevel/subjectId fields. uploadedByType is admin|student (admins upload as 'admin' regardless of staff role).
+
+### ResourceReaction Model (server/src/models/index.js:725-731)
+- resourceId (ObjectId, ref: LearningResource, required: true)
+- userType (String, enum: ['student','admin'], default: 'student')
+- userId (String, required: true)
+- emoji (String, default: '')
+Index: unique on (resourceId, userType, userId)
+
+### ResourceComment Model (server/src/models/index.js:733-741)
+- resourceId (ObjectId, ref: LearningResource, required: true)
+- userType (String, enum: ['student','admin'], default: 'student')
+- userId (String, default: '')
+- commenterName (String, default: '')
+- commenterImage (String, default: '')
+- commentText (String, default: '')
+- createdAt (Date, default: Date.now)
+## 2. SERVER - Upload System (server/src/utils/learningUpload.js:1-42)
+- Storage: uploads/learning/ and uploads/learning/thumbs/
+- Max size: 80MB (80*1024*1024)
+- Naming: Date.now() + random 16-hex + ext
+- Allowed: .jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.txt,.ppt,.pptx,.xls,.xlsx,.zip,.mp3,.mp4,.webm,.mov,.wav,.ogg,.avi,.mkv,.aac,.epub,.mobi
+- Thumbnails: images only
+- Multer fields: [{file,maxCount:1},{thumbnail,maxCount:1}]
+
+## 3. SERVER - Routes
+
+### Student Routes (server/src/routes/learning.js:1-192), mounted at /api/learning
+Middleware: requireStudent. All school-scoped by req.session.school_id.
+
+Endpoints:
+- GET /api/learning/ (22-45): returns approved resources + commentCount (via aggregation) + viewCount + downloadCount
+- POST /api/learning/view (57-72): increments viewCount for approved resource in same school; emits WS learning_count (non-fatal)
+- POST /api/learning/download (74-93): increments downloadCount; returns {ok,true,downloadCount,filePath}
+- POST /api/learning/request (95-126): multipart upload (title,description,source,file,thumbnail). Prevents multiple pending per (school,student). Sets status pending, uploadedByType 'student'. Derives fileType/category from extension.
+- POST /api/learning/comment (128-148): post comment on approved resource (text 1-1000). Returns comment + commentCount.
+- GET /api/learning/comments (150-160): get comments for approved resource (sorted desc).
+- DELETE /api/learning/:id (162-190): delete own resource (pending or approved). Cascades reactions/comments + best-effort file deletion.
+
+Helpers: fileTypeFromExt (8-15), categoryFromFileType (17-20), findApproved (51-54).
+
+### Admin Routes (server/src/routes/admin.js:2590-2685), base /api/admin/*
+Middleware: requireAdmin.
+
+Endpoints:
+- GET /api/admin/learning/all (2605-2608): all resources in school (any status)
+- POST /api/admin/learning (2611-2646): admin upload -> status approved immediately. Uses uploadFields. Logs audit resource_share.
+- GET /api/admin/learning/pending (2648-2651): pending student submissions
+- POST /api/admin/learning/:id/approve (2653-2656): set status approved
+- POST /api/admin/learning/:id/reject (2658-2661): set status rejected
+- DELETE /api/admin/learning/:id (2663-2685): delete any resource + cascades + file cleanup
+
+Notes: No edit/update endpoints. Any requireAdmin role can perform these ops (server-side). Review restricted conceptually to academics/teachers in UI text, but not enforced server-side.
+## 4. SERVER - Mounting & Permissions
+
+### Mounting (server/src/index.js)
+- app.use('/api/learning', learningRoutes) at line 165
+- Static /uploads serves general files (learning/ not in PRIVATE_UPLOAD_DIRS ['absence','receipts','registrations','family']) - files publicly accessible via stored paths
+
+### Permissions (server/src/auth/permissions.js)
+No learning/resource-specific permission constants found (PERMISSIONS 50-136). Access via requireStudent/requireAdmin and route-level checks (ownership, status, school scoping). Director/registrar also have access via requireAdmin where exposed.
+
+## 5. CLIENT - Pages & Components
+
+### Student (client/src/pages/student/Learning.jsx:1-398)
+- Route: /student/learning (App.jsx:175)
+- Lists approved resources (GET /learning). Detects hasPending (checks resource status in returned list - note: server returns only approved; pending detection may be limited)
+- Categories: all,#books,#videos,#audios,#documents,#others; filters by fileType
+- View/download increment via POST /learning/view|/download
+- Comments: ResourceCard manages comments (GET/POST /learning/comments, /learning/comment)
+- Delete own: requires uploadedByType==='student' and uploadedById matches session.student_id (DELETE /learning/:id)
+- Upload request: multipart to POST /learning/request (title, sourceName->source, description, file, thumbnail). Shows pending review notice.
+- Special UI: video auto-play/pause on viewport (IntersectionObserver), audio support, book thumbnail display
+
+Upload form fields (UI): Title*, Source*, File*, Thumbnail (image only), Description.
+
+### Admin (client/src/pages/admin/LearningResources.jsx:1-232)
+- Routes: /admin/learning-resources, /academics/learning-resources, /registrar/learning-resources (App.jsx:234,282,303)
+- Tabs: Library (GET /admin/learning/all) and Review Requests (GET /admin/learning/pending)
+- Approve/Reject: POST /admin/learning/:id/approve|reject
+- Upload (publish immediately): POST /admin/learning (multipart). Message indicates published immediately.
+- Delete: DELETE /admin/learning/:id
+- Filter by category (#books/#videos/#audios/#documents/#others) on library
+- Shows type, status, uploader, source, filename
+
+Upload form fields: Title*, Source*, File*, Thumbnail (image only), Description. UI states "type is detected automatically".
+
+## 6. CLIENT - Navigation
+
+- StudentNav (components/student/StudentNav.jsx:38): Learning link (/student/learning)
+- AdminLayout (components/admin/AdminLayout.jsx:28,63,78): directorLinks includes learning-resources; homeroomLinks includes learning-resources; subjectLinks includes learning-resources
+- AcademicsLayout (components/academics/AcademicsLayout.jsx:35): academicsLinks includes learning-resources
+- RegistrarLayout (components/registrar/RegistrarLayout.jsx:30): registrarLinks includes learning-resources
+- ParentLayout: no link
+- CafeteriaLayout: no link (meal-station, profile only)
+
+## 7. Gap Analysis Against Requirement
+
+Requirement: "available only to academics, students and teachers; students can view/download and upload their own resources for review by academics and teachers; academics and teachers can upload/edit/delete; resources categorized by subject and grade level; support PDF/DOCX/PPTX/images; search & filter by subject, grade level, keywords."
+
+Gaps:
+1. Access scope - "academics, students and teachers only": Director (admin) has access (UI+endpoints). Registrar has access in current implementation (nav+route). Cafeteria excluded. Reviewers should be restricted to academics/teachers only per requirement; server currently allows any requireAdmin.
+2. Edit capability - Missing for both academics/teachers and students (no PUT/PATCH endpoints; no edit UI). Explicitly required: "academics and teachers can upload/edit/delete".
+3. Subject & Grade categorization - LearningResource model has NO subjectId/gradeLevel. Category field is file-type based (#books/#videos/#audios/#documents/#others). Requirement requires categorization by subject and grade level.
+4. Search & Filter - No keyword search. No filter by subject/grade level. Only filter by media category exists.
+5. Student view of own submissions - GET /learning returns only approved; no endpoint to view own pending/rejected. Pending detection in student UI is limited.
+6. Granular permissions - No LEARNING_* permission constants; using broad requireAdmin.
+
+What exists: view/download for students; student upload for review (pending); approve/reject by admins; upload+delete by admins; PDF/DOCX/PPTX/images supported (80MB limit, allowed extensions include required types); comments; view/download counters; ownership enforcement.
+## 8. Key File References (with line numbers)
+
+- Models: server/src/models/index.js:706-723 (LearningResource), 725-731 (ResourceReaction), 733-741 (ResourceComment), 1490-1492 (registrations)
+- Upload: server/src/utils/learningUpload.js:1-42
+- Student routes: server/src/routes/learning.js:1-192 (endpoints at 22,57,74,95,128,150,162)
+- Admin routes: server/src/routes/admin.js:2590-2685 (endpoints at 2605,2611,2648,2653,2658,2663)
+- Mounting: server/src/index.js:165 (learning), 83-116 (uploads)
+- Permissions: server/src/auth/permissions.js:50-136 (no learning perms)
+- Student page: client/src/pages/student/Learning.jsx:1-398
+- Admin page: client/src/pages/admin/LearningResources.jsx:1-232
+- App routes: client/src/App.jsx:20,73,175,234,282,303
+- Nav: StudentNav.jsx:15,38; AdminLayout.jsx:28,63,78; AcademicsLayout.jsx:35; RegistrarLayout.jsx:30

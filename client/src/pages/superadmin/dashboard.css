@@ -1,0 +1,236 @@
+/* Owner Console dashboard furniture: the two-column panel grid, the alert and
+   health lists, quick actions and loading skeletons. Page-specific classes are
+   prefixed `dash-` / `sk-` so nothing leaks into the shared pages.css. */
+
+.dash-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -8px 0 16px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* ---------------------------------------------------------- Panel grid */
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: start;
+}
+.dash-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.dash-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  margin-top: 12px;
+}
+
+/* ------------------------------------------------------------- Alerts */
+
+.dash-alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dash-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--surface-translucent, rgba(255, 255, 255, .03));
+  border-left-width: 3px;
+}
+.dash-alert.is-critical { border-left-color: var(--danger); }
+.dash-alert.is-warning { border-left-color: var(--amber); }
+.dash-alert.is-info { border-left-color: var(--text-muted); }
+.dash-alert .tag { flex: 0 0 auto; }
+.dash-alert-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.dash-alert-body strong { font-weight: 650; }
+.dash-alert-body .text-muted { font-size: 12px; }
+.dash-alert-meta { font-size: 11.5px !important; }
+.dash-alert .dash-link { margin-top: 0; flex: 0 0 auto; }
+
+.dash-clear {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.dash-clear svg { color: var(--success); }
+
+/* ------------------------------------------------------------- Health */
+
+.dash-health { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dash-health-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13px;
+}
+.dash-health-row:last-child { border-bottom: none; }
+.dash-health-label { font-weight: 600; flex: 0 0 auto; }
+.dash-health-msg {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------- Coverage */
+
+.dash-coverage { margin-bottom: 6px; }
+.dash-coverage-bar {
+  height: 8px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--track);
+  overflow: hidden;
+}
+.dash-coverage-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width .4s ease;
+}
+.dash-coverage-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.dash-coverage-legend strong { color: var(--text-main); }
+
+/* ------------------------------------------------------------ Lists */
+
+.dash-list { list-style: none; margin: 0; padding: 0; }
+.dash-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13px;
+}
+.dash-list li:last-child { border-bottom: none; }
+
+.dash-activity { list-style: none; margin: 0; padding: 0; }
+.dash-activity li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13px;
+}
+.dash-activity li:last-child { border-bottom: none; }
+.dash-activity .tag { flex: 0 0 auto; }
+.dash-activity-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* ------------------------------------------------------ Quick actions */
+
+.dash-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.dash-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-translucent, rgba(255, 255, 255, .03));
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s, background .16s, transform .12s;
+}
+.dash-action span { flex: 1; min-width: 0; }
+.dash-action:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); }
+.dash-action:active:not(:disabled) { transform: translateY(1px); }
+.dash-action:disabled { opacity: .55; cursor: default; }
+.dash-action:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* -------------------------------------------------- Trend chart (area) */
+
+.at-wrap { width: 100%; }
+.at-svg { display: block; width: 100%; height: auto; }
+.at-axis { fill: var(--text-muted); font-size: 10.5px; font-family: var(--font-body, inherit); }
+.at-empty {
+  padding: 34px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  border: 1px dashed var(--card-border);
+  border-radius: 12px;
+}
+
+/* --------------------------------------------------------- Skeletons */
+
+.sk {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg,
+    var(--surface-hover) 0%,
+    var(--surface-raised, rgba(255, 255, 255, .08)) 50%,
+    var(--surface-hover) 100%);
+  background-size: 200% 100%;
+  animation: skShimmer 1.4s ease-in-out infinite;
+}
+.sk-line { height: 11px; width: 100%; margin-bottom: 9px; }
+.sk-lg { height: 26px; margin: 14px 0 12px; }
+.sk-w30 { width: 30%; }
+.sk-w40 { width: 40%; }
+.sk-w60 { width: 60%; }
+.sk-w70 { width: 70%; }
+.sk-w80 { width: 80%; }
+.sk-card { padding: 18px; border-radius: var(--radius-lg, 14px); }
+.sk-card .sk-line:last-child { margin-bottom: 0; }
+.sk-panel { min-height: 168px; }
+.sk-panel .sk-line:last-child { margin-bottom: 0; }
+
+@keyframes skShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ------------------------------------------------------- Responsive */
+
+@media (max-width: 1040px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .dash-actions { grid-template-columns: 1fr; }
+}
+
+/* Respect a user's reduced-motion preference: no shimmer, no slide, no width
+   glide — the skeleton still marks the space, it just holds still. */
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
+  .dash-action { transition: none; }
+  .dash-coverage-bar span { transition: none; }
+}
