@@ -11,7 +11,7 @@ export default function Suspended() {
       <div className="page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
         <div className="glass panel" style={{ maxWidth: 480, width: '100%', textAlign: 'center' }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>🚫</div>
-          <h2 style={{ color: 'var(--danger)', fontFamily: 'Outfit', marginBottom: 12 }}>
+          <h2 style={{ color: 'var(--danger)', fontFamily: 'IBM Plex Sans', marginBottom: 12 }}>
             Account Suspended
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>

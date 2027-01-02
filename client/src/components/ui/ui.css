@@ -153,7 +153,7 @@
   padding: 14px 18px;
   border-bottom: 1px solid var(--card-border);
 }
-.ui-modal-title { font-weight: 600; font-family: 'Outfit', sans-serif; }
+.ui-modal-title { font-weight: 600; font-family: 'IBM Plex Sans', sans-serif; }
 .ui-modal-close {
   flex: 0 0 auto;
   width: 30px;

@@ -130,7 +130,7 @@ export default function ExamLive() {
           position: 'fixed', top: 18, right: 18, zIndex: 9999, maxWidth: 360,
           padding: '14px 18px', borderRadius: 12, boxShadow: '0 10px 30px rgba(0,0,0,.4)',
           background: toast.kind === 'ok' ? 'rgba(16,185,129,.95)' : 'rgba(239,68,68,.95)',
-          color: '#fff', fontSize: 13, fontWeight: 600, fontFamily: 'Outfit'
+          color: '#fff', fontSize: 13, fontWeight: 600, fontFamily: 'IBM Plex Sans'
         }}>
           {toast.msg}
         </div>

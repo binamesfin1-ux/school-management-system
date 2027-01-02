@@ -124,7 +124,7 @@ export default function ExamCalculator({ sessionId, onLock }) {
       borderRadius: 14,
       boxShadow: '0 18px 50px rgba(0,0,0,.45)',
       padding: 12,
-      fontFamily: 'Outfit, sans-serif'
+      fontFamily: 'IBM Plex Sans, sans-serif'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.04em', color: 'var(--text-muted)' }}>

@@ -66,7 +66,7 @@ export default function ExamResult() {
       }}>
         <div style={{ fontSize: 56, marginBottom: 8 }}>{passed ? '🏆' : '❌'}</div>
         <div style={{
-          fontSize: 52, fontWeight: 800, fontFamily: 'Outfit',
+          fontSize: 52, fontWeight: 800, fontFamily: 'IBM Plex Sans',
           color: passed ? 'var(--accent)' : 'var(--danger)', marginBottom: 4
         }}>
           {score}%

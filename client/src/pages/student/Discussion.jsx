@@ -394,7 +394,7 @@ export default function Discussion() {
       {showCallPicker && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 1500, padding: '32px 16px', overflowY: 'auto' }} onClick={() => setShowCallPicker(false)}>
           <div className="glass" style={{ width: 380, maxWidth: '100%', margin: 'auto', padding: 20, borderRadius: 14 }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ fontFamily: 'Outfit', marginBottom: 12 }}>Call a Member</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans', marginBottom: 12 }}>Call a Member</h3>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
               Audio &amp; video chat with an online member. Calls are peer-to-peer and private.
             </p>

@@ -59,7 +59,7 @@ afterEach(() => {
 });
 
 describe('Email OTP account recovery', () => {
-  it('locates by username, rejects a wrong code without success UI, then verifies, animates and resets', async () => {
+  it('locates by username, rejects a wrong code without success UI, then verifies and resets', async () => {
     const rejectWrong = vi.fn().mockRejectedValue({
       response: {
         data: {
@@ -112,8 +112,8 @@ describe('Email OTP account recovery', () => {
       otp: '123456'
     });
 
-    // A wrong code must never show the circle or success copy, and the boxes clear.
-    expect(container.querySelector('.rc-orbit')).toBeNull();
+    // A wrong code must never show the verified row or success copy, and the boxes clear.
+    expect(container.querySelector('.rc-verified-row')).toBeNull();
     expect(screen.queryByText('Success')).toBeNull();
     expect(screen.getByText('Check your email')).toBeTruthy();
     for (const box of screen.getAllByLabelText(/^Digit \d of 6$/)) {
@@ -128,12 +128,11 @@ describe('Email OTP account recovery', () => {
       otp: '654321'
     });
 
-    const orbit = screen.getByRole('img', { name: /Six code boxes arranged in a circle/i });
-    expect(orbit).toBeTruthy();
-    const nodes = orbit.querySelectorAll('.rc-orbit-node');
+    const verifiedRow = screen.getByRole('img', { name: /Verified code 654321/i });
+    expect(verifiedRow).toBeTruthy();
+    const nodes = verifiedRow.querySelectorAll('.rc-verified-digit');
     expect(nodes).toHaveLength(6);
     expect([...nodes].map((node) => node.textContent).join('')).toBe('654321');
-    expect(orbit.querySelectorAll('.rc-orbit-link')).toHaveLength(3);
     expect(screen.getByText('STU4001')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Choose a new password/ }));

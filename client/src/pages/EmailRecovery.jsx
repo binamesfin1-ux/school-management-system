@@ -8,21 +8,6 @@ const OTP_LENGTH = 6;
 const OTP_TTL_SECONDS = 10 * 60;
 const EMPTY_DIGITS = ['', '', '', '', '', ''];
 
-// Geometry for the verified-code animation: six boxes on a circle, opposite
-// boxes joined by thin lines (0-3, 1-4, 2-5), plus the circle and hexagon ring.
-const ORBIT_STAGE = 208;
-const ORBIT_CENTER = ORBIT_STAGE / 2;
-const ORBIT_RADIUS = 72;
-const ORBIT_POINTS = Array.from({ length: OTP_LENGTH }, (_, index) => {
-  const angle = (Math.PI * 2 * index) / OTP_LENGTH - Math.PI / 2;
-  return {
-    x: ORBIT_CENTER + Math.cos(angle) * ORBIT_RADIUS,
-    y: ORBIT_CENTER + Math.sin(angle) * ORBIT_RADIUS
-  };
-});
-const ORBIT_POLYGON = ORBIT_POINTS.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ');
-const ORBIT_LINKS = [[0, 3], [1, 4], [2, 5]];
-
 function StepHead({ step, title, children }) {
   return (
     <div className="rc-step-head">
@@ -33,43 +18,21 @@ function StepHead({ step, title, children }) {
   );
 }
 
-function VerifiedOrbit({ digits }) {
+function VerifiedDigits({ digits }) {
   return (
     <div
-      className="rc-orbit"
+      className="rc-verified-row"
       role="img"
-      aria-label="Six code boxes arranged in a circle, linked by lines and opposite-box connections, revolving to show success"
+      aria-label={`Verified code ${digits.join('')}`}
     >
-      <div className="rc-orbit-stage" aria-hidden="true">
-        <div className="rc-orbit-rotor">
-          <svg className="rc-orbit-lines" viewBox={`0 0 ${ORBIT_STAGE} ${ORBIT_STAGE}`} focusable="false">
-            <circle cx={ORBIT_CENTER} cy={ORBIT_CENTER} r={ORBIT_RADIUS} className="rc-orbit-ring" />
-            <polygon points={ORBIT_POLYGON} className="rc-orbit-ring rc-orbit-hex" />
-            {ORBIT_LINKS.map(([from, to]) => (
-              <line
-                key={`${from}-${to}`}
-                x1={ORBIT_POINTS[from].x}
-                y1={ORBIT_POINTS[from].y}
-                x2={ORBIT_POINTS[to].x}
-                y2={ORBIT_POINTS[to].y}
-                className="rc-orbit-link"
-              />
-            ))}
-          </svg>
-          {ORBIT_POINTS.map((point, index) => (
-            <span
-              key={index}
-              className="rc-orbit-node"
-              style={{ left: `${point.x}px`, top: `${point.y}px` }}
-            >
-              <span>{digits[index] || '•'}</span>
-            </span>
-          ))}
-        </div>
-        <span className="rc-orbit-core">
-          <Icon name="check" size={28} />
-        </span>
-      </div>
+      <span className="rc-verified-check" aria-hidden="true">
+        <Icon name="check" size={18} />
+      </span>
+      <span className="rc-verified-digits">
+        {digits.map((digit, index) => (
+          <span className="rc-verified-digit" key={index}>{digit || '•'}</span>
+        ))}
+      </span>
     </div>
   );
 }
@@ -418,7 +381,7 @@ export default function EmailRecovery({ schools = [], platform }) {
           <strong className="rc-success-word">Success</strong>
           <p>The code matched. Choose a new password to finish recovering your account.</p>
         </div>
-        <VerifiedOrbit digits={otpDigits} />
+        <VerifiedDigits digits={otpDigits} />
         <div className="rc-recovered">
           <span className="rc-recovered-label">Your username</span>
           <strong>{recovered?.username}</strong>

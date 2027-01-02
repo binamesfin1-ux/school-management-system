@@ -91,7 +91,7 @@
 
 .em-head__title {
   margin: 0;
-  font-family: var(--font-head, 'Outfit', sans-serif);
+  font-family: var(--font-head, 'IBM Plex Sans', sans-serif);
   font-size: clamp(20px, 2.4vw, 26px);
   font-weight: 800;
   letter-spacing: -.02em;
@@ -308,7 +308,7 @@
   text-overflow: ellipsis;
 }
 .em-stat__value {
-  font-family: var(--font-head, 'Outfit', sans-serif);
+  font-family: var(--font-head, 'IBM Plex Sans', sans-serif);
   font-size: 25px;
   font-weight: 800;
   letter-spacing: -.02em;
@@ -775,7 +775,7 @@
 .em-drawer__identity { flex: 1; min-width: 0; }
 .em-drawer__identity h2 {
   margin: 0;
-  font-family: var(--font-head, 'Outfit', sans-serif);
+  font-family: var(--font-head, 'IBM Plex Sans', sans-serif);
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -.01em;

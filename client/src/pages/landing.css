@@ -74,7 +74,7 @@
 .stat-card { padding: 24px 20px; text-align: center; transition: transform .25s, border-color .25s; }
 .stat-card:hover { transform: translateY(-6px); }
 .stat-number {
-  font-family: 'Outfit'; font-size: 40px; font-weight: 700; line-height: 1;
+  font-family: 'IBM Plex Sans'; font-size: 40px; font-weight: 700; line-height: 1;
   background: linear-gradient(135deg, var(--primary), var(--secondary));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }

@@ -274,7 +274,7 @@ export default function CallSystem({ children }) {
         <div style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(0,0,0,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="glass" style={{ padding: 28, borderRadius: 16, textAlign: 'center', minWidth: 300 }}>
             <div style={{ fontSize: 40, marginBottom: 10 }}>📞</div>
-            <h3 style={{ fontFamily: 'Outfit', marginBottom: 4 }}>Incoming Call</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans', marginBottom: 4 }}>Incoming Call</h3>
             <p style={{ color: 'var(--text-muted)', marginBottom: 20 }}>{caller?.name} is calling you…</p>
             <div className="flex gap-3" style={{ justifyContent: 'center' }}>
               <button className="btn btn-danger" onClick={declineCall}>Decline</button>

@@ -278,7 +278,7 @@ export default function StudentNav({ children }) {
         <div className="sn-fullscreen" onClick={() => setDetailNotif(null)}>
           <div className="sn-fs-card glass" onClick={e => e.stopPropagation()}>
             <button className="sn-fs-close" onClick={() => setDetailNotif(null)}>✕</button>
-            <h3 style={{ marginBottom: 8, fontFamily: 'Outfit' }}>{detailNotif.title || 'Notification'}</h3>
+            <h3 style={{ marginBottom: 8, fontFamily: 'IBM Plex Sans' }}>{detailNotif.title || 'Notification'}</h3>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>
               {detailNotif.createdAt ? new Date(detailNotif.createdAt).toLocaleString() : ''}
             </p>

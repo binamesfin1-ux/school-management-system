@@ -49,11 +49,11 @@
 .bnexus-n {
   width: 36px; height: 36px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 800; color: #0f172a; font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800; color: #0f172a; font-family: 'IBM Plex Sans', sans-serif;
   background: linear-gradient(135deg, #00f5ff, #8b5cf6);
   box-shadow: 0 0 0 1px rgba(0, 245, 255, .25), 0 8px 20px -8px rgba(139, 92, 246, .8);
 }
-.bnexus-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--neon); letter-spacing: 1px; }
+.bnexus-name { font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; color: var(--neon); letter-spacing: 1px; }
 
 .bnexus-models { display: flex; flex-direction: column; gap: 6px; }
 .bnexus-models select, .bnexus-models .ai-select {
@@ -370,7 +370,7 @@ li.is-done .ai-step-icon { background: rgba(34, 197, 94, .14); border: 1px solid
   display: flex; flex-direction: column; gap: 3px;
 }
 .bnexus-stats .stat-value {
-  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
+  font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: 18px;
   color: var(--neon);
   text-shadow: 0 0 18px rgba(0, 245, 255, .35);
 }

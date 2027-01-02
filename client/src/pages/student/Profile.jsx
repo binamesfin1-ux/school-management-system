@@ -660,7 +660,7 @@ export default function Profile() {
                       transform="rotate(-90 70 70)"
                       style={{ transition: 'stroke-dashoffset 1s ease' }}
                     />
-                    <text x="70" y="66" textAnchor="middle" fill="var(--text-main)" fontSize="28" fontWeight="800" fontFamily="Outfit">
+                    <text x="70" y="66" textAnchor="middle" fill="var(--text-main)" fontSize="28" fontWeight="800" fontFamily="IBM Plex Sans">
                       {score != null ? score : '--'}
                     </text>
                     <text x="70" y="84" textAnchor="middle" fill="var(--text-muted)" fontSize="11">/ 100</text>

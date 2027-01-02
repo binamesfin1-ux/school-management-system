@@ -78,7 +78,7 @@ export default function AdminBilling() {
 
   return (
     <div style={{ padding: 24, maxWidth: 1000 }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 4, fontFamily: 'Outfit' }}>Billing &amp; Subscription</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 4, fontFamily: 'IBM Plex Sans' }}>Billing &amp; Subscription</h1>
       <p className="text-muted" style={{ fontSize: 14, marginBottom: 20 }}>Manage your school's monthly subscription.</p>
 
       {s?.suspended && (

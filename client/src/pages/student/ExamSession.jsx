@@ -557,7 +557,7 @@ export default function ExamSession() {
     <div className="page fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
       <div className="glass card" style={{ maxWidth: 480, width: '100%', padding: 28, textAlign: 'center' }}>
         <div style={{ fontSize: 40, marginBottom: 8 }}>⚠️</div>
-        <h2 style={{ fontFamily: 'Outfit', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Exam could not open</h2>
+        <h2 style={{ fontFamily: 'IBM Plex Sans', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Exam could not open</h2>
         <p className="text-muted" style={{ fontSize: 13, marginBottom: 18 }}>{loadError}</p>
         <div className="flex justify-between items-center gap-3">
           <Link to="/student/exams" className="btn btn-ghost btn-sm">Back to exams</Link>
@@ -576,7 +576,7 @@ export default function ExamSession() {
     <div className="page fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
       <div className="glass card" style={{ maxWidth: 460, width: '100%', padding: 28 }}>
         <div style={{ fontSize: 40, marginBottom: 8 }}>🔐</div>
-        <h2 style={{ fontFamily: 'Outfit', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Enter Exam Password</h2>
+        <h2 style={{ fontFamily: 'IBM Plex Sans', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Enter Exam Password</h2>
         <p className="text-muted" style={{ fontSize: 13, marginBottom: 18 }}>
           This exam is protected. Your exam center gave you the password — without it the paper will not open.
         </p>
@@ -628,7 +628,7 @@ export default function ExamSession() {
       <div className="page fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
         <div className="glass card" style={{ maxWidth: 480, width: '100%', padding: 28, textAlign: 'center' }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>📷</div>
-          <h2 style={{ fontFamily: 'Outfit', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Checking camera</h2>
+          <h2 style={{ fontFamily: 'IBM Plex Sans', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Checking camera</h2>
           <p className="text-muted" style={{ fontSize: 13 }}>
             This proctored exam needs a working camera. Checking that it is available…
           </p>
@@ -641,7 +641,7 @@ export default function ExamSession() {
       <div className="page fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
         <div className="glass card" style={{ maxWidth: 520, width: '100%', padding: 28, textAlign: 'center' }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>📷</div>
-          <h2 style={{ fontFamily: 'Outfit', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Camera required</h2>
+          <h2 style={{ fontFamily: 'IBM Plex Sans', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Camera required</h2>
           <p className="text-muted" style={{ fontSize: 13, marginBottom: 18 }}>
             {cameraReasonMessage}
           </p>
@@ -667,7 +667,7 @@ export default function ExamSession() {
       <div className="page fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
         <div className="glass card" style={{ maxWidth: 480, width: '100%', padding: 28, textAlign: 'center' }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>🧩</div>
-          <h2 style={{ fontFamily: 'Outfit', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Proctoring Extension Required</h2>
+          <h2 style={{ fontFamily: 'IBM Plex Sans', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Proctoring Extension Required</h2>
           {extensionState === 'checking' ? (
             <p className="text-muted" style={{ fontSize: 13 }}>Checking for the proctoring extension…</p>
           ) : (
@@ -689,7 +689,7 @@ export default function ExamSession() {
       <div className="page fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
         <div className="glass card" style={{ maxWidth: 520, width: '100%', padding: 28 }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>🛡️</div>
-          <h2 style={{ fontFamily: 'Outfit', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Proctored Exam</h2>
+          <h2 style={{ fontFamily: 'IBM Plex Sans', fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Proctored Exam</h2>
           <p className="text-muted" style={{ fontSize: 13, marginBottom: 14 }}>
             This exam is monitored. Your activity — switching tabs or windows, opening other pages,
             copying or pasting, blocked shortcuts and going idle — is recorded and reported to your invigilator.

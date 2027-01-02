@@ -9,14 +9,14 @@
 /* ---------- Donut ---------- */
 .viz-donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 .viz-donut { flex: 0 0 auto; }
-.viz-donut-value { fill: var(--text-main); font-family: 'Outfit'; font-size: 26px; font-weight: 700; }
+.viz-donut-value { fill: var(--text-main); font-family: 'IBM Plex Sans'; font-size: 26px; font-weight: 700; }
 .viz-donut-label { fill: var(--text-muted); font-size: 10px; }
 .viz-donut-empty { fill: var(--text-faint); font-size: 12px; }
 .viz-legend { list-style: none; display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 170px; }
 .viz-legend li { display: flex; align-items: center; gap: 9px; font-size: 13px; }
 .viz-swatch { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 11px; }
 .viz-legend-label { color: var(--text-muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.viz-legend-value { font-family: 'Outfit'; font-weight: 700; }
+.viz-legend-value { font-family: 'IBM Plex Sans'; font-weight: 700; }
 .viz-legend-pct { color: var(--text-faint); font-size: 12px; min-width: 44px; text-align: right; }
 
 /* ---------- Chart frame ---------- */
@@ -126,7 +126,7 @@
 .viz-line-wrap { width: 100%; }
 .viz-line { overflow: visible; }
 .viz-line-axis { fill: var(--text-faint); font-size: 11px; }
-.viz-line-point-value { fill: var(--text-main); font-size: 10.5px; font-weight: 700; font-family: 'Outfit'; }
+.viz-line-point-value { fill: var(--text-main); font-size: 10.5px; font-weight: 700; font-family: 'IBM Plex Sans'; }
 .viz-line-empty {
   min-height: 120px; display: flex; align-items: center; justify-content: center;
   text-align: center; color: var(--text-muted); font-size: 13px; padding: 24px 16px;
@@ -147,7 +147,7 @@
 .viz-hbar-row { padding: 2px 0; border-radius: 8px; }
 .viz-hbar-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
 .viz-hbar-label { font-size: 13px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.viz-hbar-value { font-family: 'Outfit'; font-size: 14px; min-width: 34px; text-align: right; }
+.viz-hbar-value { font-family: 'IBM Plex Sans'; font-size: 14px; min-width: 34px; text-align: right; }
 .viz-hbar-track { height: 8px; border-radius: 8px; background: var(--card-border); overflow: hidden; }
 .viz-hbar-fill { display: block; height: 100%; border-radius: 8px; transition: width .4s ease; }
 .viz-hbar-sub { color: var(--text-faint); font-size: 11px; margin-top: 4px; }
@@ -174,7 +174,7 @@
    page and know which question a given chart answers. */
 .viz-section { margin-bottom: 20px; }
 .viz-section-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-.viz-section-title { font-family: 'Outfit'; font-size: 17px; font-weight: 700; }
+.viz-section-title { font-family: 'IBM Plex Sans'; font-size: 17px; font-weight: 700; }
 .viz-section-note { color: var(--text-faint); font-size: 12px; }
 .viz-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .viz-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
@@ -193,8 +193,8 @@
 .viz-person-main { flex: 1; min-width: 0; }
 .viz-person-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viz-person-meta { color: var(--text-faint); font-size: 11px; }
-.viz-person-score { font-family: 'Outfit'; font-weight: 700; font-size: 15px; text-align: right; }
-.viz-rank { width: 20px; color: var(--text-faint); font-family: 'Outfit'; font-weight: 700; font-size: 12px; flex: 0 0 20px; }
+.viz-person-score { font-family: 'IBM Plex Sans'; font-weight: 700; font-size: 15px; text-align: right; }
+.viz-rank { width: 20px; color: var(--text-faint); font-family: 'IBM Plex Sans'; font-weight: 700; font-size: 12px; flex: 0 0 20px; }
 
 @media (max-width: 640px) {
   .viz-donut-wrap { justify-content: center; }

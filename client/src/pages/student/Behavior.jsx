@@ -55,7 +55,7 @@ export default function Behavior() {
               transform="rotate(-90 100 100)"
               style={{ transition: 'stroke-dashoffset 1s ease' }}
             />
-            <text x="100" y="92" textAnchor="middle" fill="var(--text-main)" fontSize="36" fontWeight="800" fontFamily="Outfit">
+            <text x="100" y="92" textAnchor="middle" fill="var(--text-main)" fontSize="36" fontWeight="800" fontFamily="IBM Plex Sans">
               {score != null ? score : '--'}
             </text>
             <text x="100" y="118" textAnchor="middle" fill="var(--text-muted)" fontSize="14">

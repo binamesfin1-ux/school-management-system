@@ -145,7 +145,7 @@ function Overview({ a, providers, onRefresh }) {
         {cards.map(c => (
           <div className="glass panel" key={c.l}>
             <div className="text-muted" style={{ fontSize: 12 }}>{c.l}</div>
-            <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'Outfit' }}>{c.v}</div>
+            <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'IBM Plex Sans' }}>{c.v}</div>
           </div>
         ))}
       </div>

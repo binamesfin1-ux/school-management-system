@@ -51,7 +51,7 @@
 }
 .shell-mark img { width: 100%; height: 100%; object-fit: contain; background: var(--surface-raised); }
 .shell-brand-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-.shell-brand-text strong { font-family: 'Outfit', sans-serif; font-size: 15.5px; letter-spacing: .2px; }
+.shell-brand-text strong { font-family: 'IBM Plex Sans', sans-serif; font-size: 15.5px; letter-spacing: .2px; }
 .shell-brand-text small {
   font-size: 11px; color: var(--text-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -187,7 +187,7 @@
 .shell-burger:hover { color: var(--text-main); border-color: var(--shell-accent); }
 
 .shell-context { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.shell-context strong { font-family: 'Outfit', sans-serif; font-size: 15px; }
+.shell-context strong { font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; }
 .shell-context span {
   font-size: 11.5px; color: var(--text-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

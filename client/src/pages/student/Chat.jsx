@@ -597,7 +597,7 @@ const payload = { type: 'chat_message', roomId: activeRoom._id, content, mediaUr
       {!activeRoom ? (
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12, padding: 32, textAlign: 'center' }}>
           <div style={{ fontSize: 64 }}>💬</div>
-          <h3 style={{ fontFamily: 'Outfit', fontSize: 22 }}>Message Your Teachers</h3>
+          <h3 style={{ fontFamily: 'IBM Plex Sans', fontSize: 22 }}>Message Your Teachers</h3>
           <p className="text-muted" style={{ fontSize: 14, maxWidth: 380 }}>
             Open a conversation with a teacher or the school office using the + button.
             Students cannot message other students.
@@ -720,7 +720,7 @@ const payload = { type: 'chat_message', roomId: activeRoom._id, content, mediaUr
       {showNewChat && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 1000, padding: '32px 16px', overflowY: 'auto' }} onClick={() => setShowNewChat(false)}>
           <div className="glass" style={{ width: 420, maxWidth: '100%', maxHeight: '80vh', margin: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ fontFamily: 'Outfit', marginBottom: 4 }}>New Conversation</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans', marginBottom: 4 }}>New Conversation</h3>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
               You can message your teachers and the school office. Other students are not listed.
             </p>
@@ -757,7 +757,7 @@ const payload = { type: 'chat_message', roomId: activeRoom._id, content, mediaUr
       {showEditModal && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 1000, padding: '32px 16px', overflowY: 'auto' }} onClick={() => setShowEditModal(null)}>
           <div className="glass" style={{ width: 400, maxWidth: '100%', margin: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ fontFamily: 'Outfit' }}>Edit Message</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans' }}>Edit Message</h3>
             <textarea value={editContent} onChange={e => setEditContent(e.target.value)} rows={3} />
             <div className="flex gap-2" style={{ justifyContent: 'flex-end' }}>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowEditModal(null)}>Cancel</button>
@@ -770,7 +770,7 @@ const payload = { type: 'chat_message', roomId: activeRoom._id, content, mediaUr
       {showClearConfirm && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 1000, padding: '32px 16px', overflowY: 'auto' }} onClick={() => setShowClearConfirm(false)}>
           <div className="glass" style={{ width: 360, maxWidth: '100%', margin: 'auto', padding: 24, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ fontFamily: 'Outfit', marginBottom: 12 }}>Clear Chat?</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans', marginBottom: 12 }}>Clear Chat?</h3>
             <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 16 }}>This will clear all messages in this conversation.</p>
             <div className="flex gap-2" style={{ justifyContent: 'center' }}>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowClearConfirm(false)}>Cancel</button>
@@ -783,7 +783,7 @@ const payload = { type: 'chat_message', roomId: activeRoom._id, content, mediaUr
       {showGroupModal && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 1000, padding: '32px 16px', overflowY: 'auto' }} onClick={() => setShowGroupModal(false)}>
           <div className="glass" style={{ width: 420, maxWidth: '100%', margin: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ fontFamily: 'Outfit', marginBottom: 4 }}>Create Group / Channel</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans', marginBottom: 4 }}>Create Group / Channel</h3>
             <input placeholder="Name" value={groupName} onChange={e => setGroupName(e.target.value)} />
             <select value={groupType} onChange={e => setGroupType(e.target.value)}>
               <option value="group">Group</option>

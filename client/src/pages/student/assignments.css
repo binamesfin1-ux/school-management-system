@@ -70,7 +70,7 @@
 .ac-hero-copy { position: relative; z-index: 1; min-width: 0; }
 .ac-hero-copy h1 {
   margin: 7px 0 7px;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
   font-size: clamp(30px, 3.4vw, 43px);
   line-height: 1.08;
   letter-spacing: -.025em;
@@ -201,7 +201,7 @@
 .ac-stat.is-green .ac-stat-icon { background: var(--tint-green); color: var(--success); }
 .ac-stat.is-danger .ac-stat-icon { background: var(--tint-red); color: var(--danger); }
 .ac-stat-value {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
   font-size: 22px;
   font-weight: 700;
   line-height: 1;
@@ -227,7 +227,7 @@
 }
 .ac-coming-head h2 {
   margin: 3px 0 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
   font-size: 19px;
 }
 .ac-coming-grid {
@@ -306,7 +306,7 @@
   gap: 14px;
   margin-bottom: 13px;
 }
-.ac-list-head h2 { margin: 3px 0 0; font-family: 'Outfit', sans-serif; font-size: 21px; }
+.ac-list-head h2 { margin: 3px 0 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 21px; }
 .ac-result-count { color: var(--text-faint); font-size: 11px; white-space: nowrap; }
 
 .ac-tabs {
@@ -453,7 +453,7 @@
   border: 0;
   background: transparent;
   color: var(--text-main);
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.35;
@@ -568,7 +568,7 @@
 }
 .ac-state h2, .ac-state h3 {
   margin: 3px 0 6px;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
 }
 .ac-state h2 { font-size: 23px; }
 .ac-state h3 { font-size: 17px; margin-top: 0; }
@@ -611,7 +611,7 @@
 }
 .ac-side-head h2 {
   margin: 3px 0 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
   font-size: 16px;
   color: var(--text-main);
 }
@@ -762,7 +762,7 @@
 .ac-work-head > div:first-child { min-width: 0; }
 .ac-work-title {
   margin: 4px 0 6px;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
   font-size: clamp(23px, 3vw, 30px);
   line-height: 1.15;
   letter-spacing: -.02em;
@@ -991,7 +991,7 @@
   background: color-mix(in srgb, var(--primary) 5%, transparent);
 }
 .ac-confirm-head { display: flex; align-items: flex-start; gap: 9px; color: var(--primary); }
-.ac-confirm-head h3 { margin: 0 0 2px; font-family: 'Outfit', sans-serif; font-size: 17px; color: var(--text-main); }
+.ac-confirm-head h3 { margin: 0 0 2px; font-family: 'IBM Plex Sans', sans-serif; font-size: 17px; color: var(--text-main); }
 .ac-confirm-head p { margin: 0; color: var(--text-muted); font-size: 11px; }
 .ac-confirm-list {
   display: grid;
@@ -1030,7 +1030,7 @@
   border-radius: 12px;
 }
 .ac-score { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 4px; }
-.ac-score-value { font-family: 'Outfit', sans-serif; font-size: 37px; font-weight: 700; line-height: 1; color: var(--success); }
+.ac-score-value { font-family: 'IBM Plex Sans', sans-serif; font-size: 37px; font-weight: 700; line-height: 1; color: var(--success); }
 .ac-score-max { color: var(--text-faint); font-size: 13px; }
 .ac-score-percent {
   width: 100%;

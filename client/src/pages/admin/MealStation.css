@@ -85,7 +85,7 @@
   min-width: 0;
   text-transform: uppercase;
   letter-spacing: .08em;
-  font-family: 'Outfit', monospace;
+  font-family: 'IBM Plex Sans', monospace;
 }
 .ms-manual-row button { flex: none; }
 

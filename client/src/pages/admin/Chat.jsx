@@ -380,7 +380,7 @@ export default function StaffChat() {
         {!activeRoom ? (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 32, textAlign: 'center' }}>
             <div style={{ fontSize: 60 }}>💬</div>
-            <h3 style={{ fontFamily: 'Outfit', fontSize: 21 }}>Staff Messages</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans', fontSize: 21 }}>Staff Messages</h3>
             <p className="text-muted" style={{ fontSize: 14, maxWidth: 420 }}>
               Talk to students, parents and colleagues. Everyone the school communication policy allows is listed when you start a new conversation.
             </p>
@@ -474,7 +474,7 @@ export default function StaffChat() {
       {showNew && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 1000, padding: '32px 16px', overflowY: 'auto' }} onClick={() => setShowNew(false)}>
           <div className="glass" style={{ width: 440, maxWidth: '100%', maxHeight: '80vh', margin: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ fontFamily: 'Outfit', marginBottom: 0 }}>New Conversation</h3>
+            <h3 style={{ fontFamily: 'IBM Plex Sans', marginBottom: 0 }}>New Conversation</h3>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
               Search students, parents or colleagues. Only people the communication policy allows are shown.
             </p>

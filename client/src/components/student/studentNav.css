@@ -24,7 +24,7 @@
 
 .sn-brand {
   display: flex; align-items: center; gap: 10px;
-  font-size: 20px; font-weight: 800; font-family: 'Outfit';
+  font-size: 20px; font-weight: 800; font-family: 'IBM Plex Sans';
   background: linear-gradient(135deg, var(--primary), var(--secondary));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }

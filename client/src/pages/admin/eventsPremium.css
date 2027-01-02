@@ -76,7 +76,7 @@
 }
 .ev-title {
   margin: 0;
-  font-family: var(--font-head, 'Outfit', sans-serif);
+  font-family: var(--font-head, 'IBM Plex Sans', sans-serif);
   font-size: clamp(28px, 3.2vw, 40px);
   font-weight: 800;
   letter-spacing: -.024em;
@@ -256,7 +256,7 @@
   text-overflow: ellipsis;
 }
 .ev-stat-value {
-  font-family: var(--font-head, 'Outfit', sans-serif);
+  font-family: var(--font-head, 'IBM Plex Sans', sans-serif);
   font-size: 25px;
   font-weight: 800;
   line-height: 1.08;
@@ -417,7 +417,7 @@
   background: var(--surface-raised, var(--card-bg));
 }
 .ev-state h2,
-.ev-state h3 { margin: 0; color: var(--text-main); font-family: var(--font-head, 'Outfit', sans-serif); font-size: 20px; font-weight: 700; }
+.ev-state h3 { margin: 0; color: var(--text-main); font-family: var(--font-head, 'IBM Plex Sans', sans-serif); font-size: 20px; font-weight: 700; }
 .ev-state p { margin: 0; max-width: 520px; color: var(--text-muted); font-size: 13.5px; line-height: 1.6; }
 .ev-state-icon {
   display: inline-flex;
@@ -696,7 +696,7 @@
   justify-content: space-between;
   gap: 10px;
 }
-.ev-cal-title { margin: 0; font-family: var(--font-head, 'Outfit', sans-serif); font-size: 19px; font-weight: 750; letter-spacing: -.01em; color: var(--text-main); }
+.ev-cal-title { margin: 0; font-family: var(--font-head, 'IBM Plex Sans', sans-serif); font-size: 19px; font-weight: 750; letter-spacing: -.01em; color: var(--text-main); }
 .ev-cal-sub { margin: 2px 0 0; color: var(--text-muted); font-size: 11.5px; }
 .ev-cal-nav { display: flex; align-items: center; gap: 5px; }
 .ev-cal-nav .btn { min-width: 32px; display: inline-flex; align-items: center; justify-content: center; }
@@ -852,7 +852,7 @@
   border-radius: 13px;
   text-align: center;
 }
-.ev-day-empty h3 { margin: 0; color: var(--text-main); font-family: var(--font-head, 'Outfit', sans-serif); font-size: 16px; }
+.ev-day-empty h3 { margin: 0; color: var(--text-main); font-family: var(--font-head, 'IBM Plex Sans', sans-serif); font-size: 16px; }
 .ev-day-empty p { margin: 0; color: var(--text-muted); font-size: 12.5px; }
 .ev-day-list { display: flex; flex-direction: column; gap: 7px; }
 .ev-day-item {
@@ -907,7 +907,7 @@
 }
 .ev-detail-title {
   margin: 0;
-  font-family: var(--font-head, 'Outfit', sans-serif);
+  font-family: var(--font-head, 'IBM Plex Sans', sans-serif);
   font-size: 24px;
   line-height: 1.16;
   font-weight: 800;
@@ -973,7 +973,7 @@
 .ev-facts dt svg { color: var(--primary); }
 .ev-facts dd { margin: 0; color: var(--text-main); font-size: 12.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 2px; }
 .ev-detail-section h3,
-.ev-internal h3 { margin: 0 0 4px; color: var(--text-main); font-family: var(--font-head, 'Outfit', sans-serif); font-size: 13px; font-weight: 700; }
+.ev-internal h3 { margin: 0 0 4px; color: var(--text-main); font-family: var(--font-head, 'IBM Plex Sans', sans-serif); font-size: 13px; font-weight: 700; }
 .ev-detail-section p { margin: 0; }
 .ev-pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-main); font-size: 12.5px; line-height: 1.65; }
 .ev-internal {
@@ -1080,7 +1080,7 @@
   padding: 0 7px;
   margin-left: -2px;
   color: var(--text-main);
-  font-family: var(--font-head, 'Outfit', sans-serif);
+  font-family: var(--font-head, 'IBM Plex Sans', sans-serif);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .01em;

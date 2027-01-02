@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BrandMark from '../components/BrandMark';
 import Icon from '../components/Icon';
@@ -8,38 +8,9 @@ import './welcome.css';
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// Counts up once the number scrolls into view, so the stats land with a beat
-// instead of sitting there already finished.
-function CountUp({ to, suffix = '', prefix = '' }) {
-  const [value, setValue] = useState(0);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    if (prefersReducedMotion()) { setValue(to); return; }
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    const run = () => {
-      const startedAt = performance.now();
-      const duration = 1100;
-      const tick = (now) => {
-        const progress = Math.min(1, (now - startedAt) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setValue(Math.round(to * eased));
-        if (progress < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    };
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) { run(); obs.unobserve(entry.target); }
-      });
-    }, { threshold: 0.4 });
-    obs.observe(el);
-    return () => { obs.disconnect(); cancelAnimationFrame(frame); };
-  }, [to]);
-
-  return <span ref={ref}>{prefix}{value}{suffix}</span>;
+// Plain figures: the numbers are facts about the product, not a show.
+function StatValue({ value, suffix = '', prefix = '' }) {
+  return <span>{prefix}{value}{suffix}</span>;
 }
 
 const navLinks = [
@@ -350,16 +321,12 @@ export default function Welcome() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeRole, setActiveRole] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
-  const [progress, setProgress] = useState(0);
 
-  // Navbar gains a background once the page is scrolled, and the top rail
-  // tracks reading progress through the page.
+  // Navbar gains a subtle surface once the page is scrolled.
   useEffect(() => {
     const navbar = document.querySelector('.w-nav');
     const handleScroll = () => {
       if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 50);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -386,8 +353,6 @@ export default function Welcome() {
 
   return (
     <div className="landing w-page">
-      <div className="w-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-
       <nav className="landing-nav w-nav">
         <div className="container w-nav-inner">
           <Link to="/welcome" className="nav-brand" onClick={closeMenu}>
@@ -425,17 +390,10 @@ export default function Welcome() {
         )}
       </nav>
 
-      <div className="w-aurora" aria-hidden="true">
-        <span className="w-orb w-orb-a"></span>
-        <span className="w-orb w-orb-b"></span>
-        <span className="w-orb w-orb-c"></span>
-        <span className="w-grid-glow"></span>
-      </div>
-
       <header className="w-hero">
         <div className="container w-hero-grid">
           <div className="w-hero-copy fade-up delay-1">
-            <span className="w-badge"><span className="w-badge-dot" /> Multi-school SaaS · Grades 1–12</span>
+            <span className="w-badge">School operations · Grades 1–12</span>
             <h1 className="w-hero-title">
               Every result. Every decision.<br />
               <span className="grad-hl">One accountable record.</span>
@@ -467,9 +425,6 @@ export default function Welcome() {
           </div>
 
           <div className="w-hero-visual fade-up delay-2">
-            <div className="w-float w-float-a"><Icon name="shield" size={14} /> Access enforced on the server</div>
-            <div className="w-float w-float-b"><Icon name="history" size={14} /> Every edit logged</div>
-
             <div
               className="w-ledger"
               role="img"
@@ -477,7 +432,7 @@ export default function Welcome() {
             >
               <div className="w-ledger-top">
                 <span className="w-ledger-title"><Icon name="clipboardList" size={15} /> Mark ledger</span>
-                <span className="w-live"><span className="w-live-dot" /> Live</span>
+                <span className="w-live">Sample record</span>
               </div>
 
               <div className="w-ledger-student">
@@ -540,7 +495,7 @@ export default function Welcome() {
       <section className="container w-stats" aria-label="Platform at a glance">
         {stats.map((s) => (
           <div className="w-stat" key={s.label}>
-            <div className="w-stat-value"><CountUp to={s.value} suffix={s.suffix} /></div>
+            <div className="w-stat-value"><StatValue value={s.value} suffix={s.suffix} /></div>
             <div className="w-stat-label">{s.label}</div>
             <div className="w-stat-note">{s.note}</div>
           </div>

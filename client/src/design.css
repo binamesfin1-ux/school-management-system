@@ -1,0 +1,964 @@
+/* ==========================================================================
+   EduOS visual system — ink on paper
+
+   The product should read as a working school record rather than a generated
+   landing page: one restrained teal accent, warm neutral surfaces, square-ish
+   sheets, real typography and no ambient decoration. This sheet loads after
+   the shared tokens and carries the cross-cutting rules; individual sheets
+   keep their layout logic and colours are supplied by the tokens.
+   ========================================================================== */
+
+/* ------------------------------------------------------------ flat surfaces */
+/* Frosted glass is gone everywhere, including overlays and popovers. */
+*, *::before, *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Header banners become plain bands: no aurora fields, grid overlays or orbs. */
+body [class$="-hero"] {
+  background-image: none !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+body [class$="-hero"]::before,
+body [class$="-hero"]::after {
+  display: none !important;
+}
+
+/* Page-level glow blobs that sat behind the content column. */
+.pm-page::before,
+.dd-page::before,
+.da-page::before,
+.pa-page::before,
+.acsec::before,
+.da-shell::before,
+.auth-page::before {
+  display: none !important;
+}
+
+/* Flat page wrappers that used to carry radial aurora gradients. */
+body .applicant-shell,
+body .acsec,
+body .da-shell {
+  background-image: none !important;
+  background-color: var(--bg-base) !important;
+}
+body .acsec,
+body .da-shell {
+  background-color: var(--card-bg) !important;
+}
+
+/* Decorative aurora/orb/grid layers. */
+.w-aurora,
+.w-orb,
+.w-grid-glow,
+.w-float,
+.w-progress,
+.dv-aurora,
+.dv-orb,
+.dv-grid,
+.dv-float,
+.pf-orb,
+.pf-hero-grid,
+.auth-glow,
+.ar-hero-glow,
+.set-hero-glow,
+.pa-hero-aurora,
+.ai-orb {
+  display: none !important;
+}
+
+/* Cards, panels and tiles use modest corners (legacy sheets hard-coded 16–24px). */
+body .card,
+body .panel,
+body .glass,
+body [class$="-panel"],
+body [class*="-panel "],
+body [class$="-card"],
+body [class*="-card "] {
+  border-radius: var(--radius-lg) !important;
+}
+
+/* Secondary chrome: menus, trays, modals. */
+body .shell-account-menu,
+body .tray,
+body .sa-modal,
+body .auth-school-menu {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* ------------------------------------------------------------- typography */
+body h1,
+body h2,
+body h3,
+body h4,
+body h5 {
+  font-family: var(--font-head);
+  letter-spacing: -0.02em;
+}
+
+body .w-hero-title,
+body .w-title,
+body .page-title,
+body .page-head .page-title,
+body .page-head > h1,
+body .page-head > h2,
+body .page-head > div > h1,
+body .page-head > div > h2,
+body .sa-head h1,
+body .pm-title,
+body .dd-header h1,
+body .dv-title,
+body .dv-section-title,
+body .auth-brand-copy h1,
+body .auth-head h2,
+body .login-title,
+body .sd-hero-greeting {
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Uppercase micro-eyebrows are a template tell. Use quiet sentence case. */
+body .eyebrow,
+body .page-kicker,
+body .pm-kicker,
+body .dd-eyebrow,
+body .dv-eyebrow,
+body .portal-kicker,
+body .sa-nav-label,
+body .shell-group-label,
+body .w-trust-label,
+body .w-module-tag,
+body .w-role-workspace,
+body .w-role-can-label,
+body .w-contact-label,
+body .w-contact-direct-label,
+body .w-notify-label,
+body .pm-panel-kicker,
+body .dv-project-type {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+}
+
+body .eyebrow,
+body .page-kicker,
+body .pm-kicker,
+body .dd-eyebrow,
+body .dv-eyebrow,
+body .portal-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+/* Small rule instead of a glowing accent dot. */
+body .eyebrow::before,
+body .page-kicker::before,
+body .pm-kicker::before,
+body .dd-eyebrow::before,
+body .dv-eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: .55;
+}
+body .pm-kicker-dot,
+body .dd-eyebrow-dot,
+body .dv-eyebrow-dot,
+body .w-badge-dot {
+  display: none !important;
+}
+
+/* ----------------------------------------------------------- motion policy */
+/* Content renders in place; no count-up, reveal or floating choreography. */
+[data-reveal],
+[data-dv-reveal],
+.fade-up {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+.w-badge-dot,
+.w-live-dot,
+.dv-eyebrow-dot,
+.dd-eyebrow-dot {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+/* ------------------------------------------------------------- shell chrome */
+body .shell-sidebar {
+  background: var(--surface-navy) !important;
+  border-right-color: var(--card-border);
+}
+body .shell-topbar {
+  background: var(--surface-navy) !important;
+  box-shadow: none;
+}
+body .shell-link {
+  border-radius: var(--radius-md) !important;
+}
+body .shell-link.active {
+  background: var(--shell-accent) !important;
+  box-shadow: none !important;
+}
+body .shell-mark {
+  border-radius: 7px !important;
+  background: var(--primary) !important;
+  box-shadow: none !important;
+}
+body .shell-avatar {
+  background: var(--shell-accent) !important;
+}
+body .shell-chip {
+  border-radius: var(--radius-md) !important;
+  background: transparent !important;
+}
+body .shell-chip:hover {
+  background: var(--surface-hover) !important;
+  border-color: var(--card-border) !important;
+}
+
+/* Platform owner chrome */
+body .sa-sidebar {
+  background: var(--card-bg) !important;
+}
+body .sa-nav-link {
+  border-radius: var(--radius-md) !important;
+}
+body .sa-nav-link.active {
+  background: var(--primary) !important;
+}
+body .sa-brand-mark,
+body .sa-user-avatar {
+  background: var(--primary) !important;
+}
+body .sa-brand-mark {
+  border-radius: 7px !important;
+}
+body .sa-stat-overflow,
+body .sa-stat-accent {
+  background-image: none !important;
+}
+body .sa-stat-accent {
+  background: var(--primary) !important;
+}
+body .sa-stat-accent.amber { background: var(--amber) !important; }
+body .sa-stat-accent.green { background: var(--accent) !important; }
+body .sa-stat-accent.red { background: var(--danger) !important; }
+body .sa-trend-bar {
+  background: var(--primary) !important;
+}
+body .sa-stat {
+  box-shadow: var(--shadow-sm);
+}
+body .portal-root .admin-nav-link.active {
+  background: var(--portal-accent) !important;
+}
+
+/* Shared page chrome inside the app shell */
+body .shell-content .page-head,
+body .shell-content .sa-head {
+  border-radius: var(--radius-lg) !important;
+  background: var(--card-bg) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+body .shell-content .stat-card {
+  border-radius: var(--radius-lg) !important;
+}
+body .shell-content .stat-label,
+body .shell-content .page-section {
+  letter-spacing: .02em;
+}
+body .stat-card .stat-icon {
+  border-radius: 7px !important;
+}
+
+/* Avatar wash (flat colour, not a two-tone gradient chip). */
+body .avatar-sm,
+body .sd-avatar,
+body .w-student-avatar,
+body .sd-date-badge {
+  background: var(--primary) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+body .sd-date-badge {
+  border-radius: var(--radius-md) !important;
+}
+
+/* --------------------------------------------------------------- controls */
+body .btn {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+body .btn-outline {
+  background: transparent !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text-main) !important;
+}
+body .btn-outline:hover {
+  background: var(--surface-hover) !important;
+  border-color: color-mix(in srgb, var(--text-main) 24%, var(--card-border)) !important;
+}
+body .btn:focus-visible,
+body a:focus-visible,
+body button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+body .theme-toggle {
+  border-radius: var(--radius-md) !important;
+}
+body .theme-toggle:hover {
+  transform: none;
+  border-color: var(--card-border);
+  background: var(--surface-hover);
+}
+body .theme-segmented {
+  border-radius: var(--radius-md) !important;
+}
+body .theme-segment {
+  border-radius: var(--radius-sm) !important;
+}
+body .theme-segment.active {
+  background: var(--primary) !important;
+  background-image: none !important;
+}
+
+/* Status pills become small labels, not glossy capsules. */
+body .tag,
+body .w-pill,
+body .w-origin,
+body .pm-badge,
+body .w-notify-chip,
+body .w-student-subject,
+body .w-badge,
+body .w-live,
+body .w-role-tab {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* ------------------------------------------------------------- public pages */
+
+/* Welcome */
+body .w-page .w-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+body .w-hero {
+  padding-top: 136px;
+}
+body .w-hero-title {
+  font-size: clamp(34px, 4.4vw, 54px);
+  line-height: 1.08;
+  margin: 18px 0 18px;
+}
+body .w-hero-title .grad-hl {
+  color: var(--text-main);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+body .w-hero-lead {
+  font-size: 16px;
+  line-height: 1.68;
+  color: var(--text-muted);
+  max-width: 600px;
+}
+body .w-hero-sub {
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--text-muted);
+  max-width: 600px;
+}
+body .w-hero-actions .btn {
+  min-height: 44px;
+  padding: 11px 18px;
+  font-size: 14px;
+}
+body .w-hero-proof svg,
+body .w-trust-item svg,
+body .w-check-list svg,
+body .w-role-can svg,
+body .w-points svg {
+  color: var(--text-muted);
+}
+body .w-ledger {
+  border-radius: var(--radius-lg) !important;
+  background: var(--card-bg) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transform: none !important;
+}
+body .w-ledger:hover {
+  transform: none !important;
+}
+body .w-student-avatar {
+  border-radius: var(--radius-sm) !important;
+}
+body .w-live {
+  background: transparent !important;
+  border: 1px solid var(--card-border);
+  color: var(--text-muted) !important;
+  letter-spacing: .02em !important;
+  font-weight: 600 !important;
+}
+body .w-pipe-num {
+  border-radius: var(--radius-sm) !important;
+  background: var(--primary) !important;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
+body .w-pipe-step {
+  border-radius: var(--radius-md) !important;
+  background: var(--bg-base) !important;
+}
+body .w-page .w-stats {
+  border-radius: var(--radius-lg) !important;
+  background: var(--card-bg) !important;
+}
+body .w-stat-value {
+  font-size: 30px !important;
+  font-weight: 600 !important;
+}
+body .w-section {
+  padding: 72px 0;
+}
+body .w-head {
+  margin-bottom: 34px;
+}
+body .w-title {
+  font-size: clamp(25px, 2.6vw, 34px);
+  line-height: 1.16;
+  margin-bottom: 12px;
+}
+body .w-lede {
+  font-size: 14.5px;
+  line-height: 1.68;
+}
+body .w-module,
+body .w-adv,
+body .w-faq-item,
+body .w-role-panel,
+body .w-band,
+body .w-beforeafter,
+body .w-matrix-wrap,
+body .w-contact-band,
+body .w-contact-card,
+body .w-cta {
+  border-radius: var(--radius-lg) !important;
+}
+body .w-module,
+body .w-adv,
+body .w-faq-item,
+body .w-contact-card {
+  background: var(--card-bg) !important;
+}
+body .w-module:hover,
+body .w-adv:hover,
+body .w-contact-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+body .w-module-icon,
+body .w-role-icon,
+body .w-adv-icon,
+body .w-contact-icon {
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--primary) !important;
+}
+body .w-role-icon {
+  align-self: flex-start;
+}
+body .w-role-tab.is-active {
+  background: color-mix(in srgb, var(--primary) 10%, transparent) !important;
+  border-color: var(--primary) !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+}
+body .w-role-side {
+  background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+}
+body .w-matrix thead th {
+  background: var(--surface-hover) !important;
+}
+body .w-timeline-num {
+  border-radius: var(--radius-sm) !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+}
+body .w-contact-card {
+  background: var(--bg-base) !important;
+}
+body .w-cta {
+  background: var(--card-bg) !important;
+  border-color: var(--card-border) !important;
+}
+body .w-footer {
+  background: transparent !important;
+}
+
+/* Auth */
+body .auth-shell {
+  border-radius: var(--radius-xl) !important;
+}
+body .auth-page > .auth-shell {
+  overflow: hidden;
+}
+body .auth-brand {
+  background: #1b2320 !important;
+}
+body .auth-brand-copy h1 span {
+  background: none !important;
+  -webkit-text-fill-color: #cfe0d7 !important;
+  color: #cfe0d7 !important;
+}
+body .auth-kicker {
+  text-transform: none !important;
+  letter-spacing: .01em !important;
+  font-weight: 500 !important;
+  color: rgba(240, 240, 232, .55) !important;
+}
+body .auth-brand-id span {
+  letter-spacing: .08em;
+  color: rgba(240, 240, 232, .5);
+}
+body .auth-brand-chips span {
+  border-radius: var(--radius-sm) !important;
+  background: rgba(255, 255, 255, .04) !important;
+  color: rgba(240, 240, 232, .72) !important;
+}
+body .auth-panel {
+  background: var(--card-bg) !important;
+}
+body .auth-head-icon,
+body .auth-request-icon {
+  border-radius: var(--radius-md) !important;
+  background: var(--surface-hover) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text-muted) !important;
+}
+body .auth-control input,
+body .auth-control select,
+body .auth-request textarea,
+body .auth-school-option,
+body .auth-school-option-icon,
+body .auth-reveal,
+body .auth-school-request {
+  border-radius: var(--radius-md) !important;
+}
+body .auth-submit,
+body .auth-request-actions .btn-primary {
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+}
+body .auth-eyebrow,
+body .auth-request-section-head h3 {
+  text-transform: none !important;
+  letter-spacing: .02em !important;
+}
+body .auth-request-icon {
+  background-image: none !important;
+}
+
+/* Developer profile */
+body .dv-portrait-card,
+body .dv-stat,
+body .dv-principle,
+body .dv-tool,
+body .dv-project,
+body .dv-contact {
+  border-radius: var(--radius-lg) !important;
+}
+body .dv-page .grad-hl {
+  color: var(--primary);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ----------------------------------------------------- Bnexus / voice */
+body .bnexus-container {
+  border-radius: var(--radius-lg) !important;
+  background: var(--card-bg) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+body .bnexus-sidebar {
+  background: transparent !important;
+}
+body .bnexus-n,
+body .btn-new {
+  background: var(--primary) !important;
+  background-image: none !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+body .btn-new:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+body .bnexus-name {
+  color: var(--text-main) !important;
+  letter-spacing: 0 !important;
+  font-family: var(--font-head) !important;
+}
+body .bnexus-empty h3 {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--text-main) !important;
+}
+body .bnexus-empty .bnexus-n {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+body .hist-item:hover {
+  background: var(--surface-hover) !important;
+  transform: none !important;
+}
+body .hist-item-active {
+  background: var(--surface-hover) !important;
+  border-color: var(--card-border) !important;
+}
+body .bnexus-toggle {
+  border-radius: var(--radius-sm) !important;
+}
+body .bnexus-models select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--ring) !important;
+}
+body .bnexus-suggestions,
+body .bnexus-chat::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* Voice workspace: same ink theme instead of a neon orbital poster. */
+body .bnexus-voice {
+  background: var(--bg-base) !important;
+  color: var(--text-main) !important;
+}
+body .orb-stars,
+body .orb-core-lens,
+body .orb-fade {
+  display: none !important;
+}
+body .voice-brand {
+  color: var(--text-main) !important;
+  letter-spacing: 0 !important;
+}
+body .voice-brand .voice-brand-n {
+  background: var(--primary) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  border-radius: 7px !important;
+}
+body .voice-status-badge {
+  border-radius: var(--radius-sm) !important;
+  border-color: var(--card-border) !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body .voice-title {
+  color: var(--text-main) !important;
+  letter-spacing: 0 !important;
+}
+body .voice-sub,
+body .voice-note {
+  color: var(--text-muted) !important;
+}
+body .voice-utter.voice-you {
+  background: color-mix(in srgb, var(--primary) 16%, transparent) !important;
+  border-color: color-mix(in srgb, var(--primary) 34%, transparent) !important;
+  color: var(--text-main) !important;
+  border-radius: var(--radius-md) !important;
+}
+body .voice-utter.voice-ai {
+  background: var(--surface-hover) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text-main) !important;
+  border-radius: var(--radius-md) !important;
+}
+body .voice-toggle {
+  border-radius: var(--radius-sm) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text-muted) !important;
+}
+body .voice-toggle[aria-pressed='true'] {
+  border-color: var(--primary) !important;
+  background: color-mix(in srgb, var(--primary) 14%, transparent) !important;
+  color: var(--text-main) !important;
+}
+body .voice-toggle .dot,
+body .voice-toggle[aria-pressed='true'] .dot {
+  background: var(--text-faint) !important;
+  box-shadow: none !important;
+}
+body .voice-toggle[aria-pressed='true'] .dot {
+  background: var(--primary) !important;
+}
+body .voice-mic {
+  background: var(--primary) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+body .voice-mic:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+body .voice-settings select {
+  border-radius: var(--radius-sm) !important;
+}
+body .orb-core {
+  background: var(--primary) !important;
+  box-shadow: 0 0 0 16px color-mix(in srgb, var(--primary) 16%, transparent) !important;
+  animation: none !important;
+  filter: none !important;
+}
+body .orb-ring-plane {
+  animation: none !important;
+}
+body .orb-el ellipse {
+  stroke: color-mix(in srgb, var(--text-main) 22%, transparent) !important;
+}
+body .orb-p {
+  background: var(--primary) !important;
+  box-shadow: none !important;
+}
+body .orb-wave {
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent) !important;
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* ----------------------------------------------------- featured panels */
+/* A few legacy dashboards painted a blue-to-violet poster gradient with
+   light text. Keep the contrast, swap the poster for a solid ink-teal band. */
+body .tw-hero,
+body .pv-hero,
+body .fr-hero,
+body .fr-hero--staff,
+body .pv-featured,
+body .pv-featured.is-upcoming,
+body .pv-featured.is-results {
+  background: #1f4d53 !important;
+  border-color: #2c6269 !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+body .fr-hero--staff {
+  border-color: #2c6269;
+}
+body .pv-featured::after {
+  display: none !important;
+}
+body .pv-hero .pv-eyebrow,
+body .pv-hero-sub {
+  color: rgba(244, 243, 236, .76) !important;
+}
+body .fr-hero .fr-hero-sub,
+body .fr-hero--staff .fr-hero-sub {
+  color: rgba(244, 243, 236, .78) !important;
+}
+body .pv-hero-meta > span,
+body .fr-hero-pills > span {
+  border-radius: var(--radius-sm) !important;
+  background: rgba(255, 255, 255, .07) !important;
+}
+body .pv-search {
+  background: rgba(0, 0, 0, .16) !important;
+  border-color: rgba(255, 255, 255, .2) !important;
+  border-radius: var(--radius-md) !important;
+}
+body .pv-hero-actions .btn-primary {
+  background: #f4f3ee !important;
+  color: #1b3a3e !important;
+  border-radius: var(--radius-md) !important;
+}
+body .pv-hero-actions .btn-ghost {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, .26) !important;
+  color: #f4f3ee !important;
+  border-radius: var(--radius-md) !important;
+}
+body .pv-featured-open {
+  border-radius: var(--radius-sm) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 600 !important;
+}
+
+/* ----------------------------------------------------- Connect workspace */
+/* The messaging page shipped its own fixed dark-navy palette; bind it back
+   to the theme tokens so light mode is actually light. */
+body .cx-shell {
+  background: var(--bg-base) !important;
+}
+body .cx-sidebar,
+body .cx-panel {
+  background: var(--card-bg) !important;
+}
+body .cx-header {
+  background: var(--surface-navy) !important;
+}
+body .cx-thread {
+  background: var(--bg-base) !important;
+}
+body .cx-composer,
+body .cx-search-pop {
+  background: var(--card-bg) !important;
+}
+body .cx-them .cx-bubble {
+  background: var(--surface-hover) !important;
+  border-color: var(--card-border) !important;
+  border-radius: var(--radius-md) !important;
+}
+body .cx-mine .cx-bubble {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border-radius: var(--radius-md) !important;
+}
+body .cx-bubble.cx-deleted,
+body .cx-bubble.cx-system {
+  background: var(--surface-hover) !important;
+  color: var(--text-muted) !important;
+}
+body .cx-daysep span {
+  background: var(--card-bg) !important;
+  border-radius: var(--radius-sm) !important;
+}
+body .cx-brand-mark,
+body .cx-icon-btn.cx-primary,
+body .cx-badge,
+body .cx-send,
+body .cx-hero-mark {
+  background: var(--primary) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+body .cx-hero-mark {
+  border-radius: var(--radius-lg) !important;
+  color: #fff !important;
+}
+body .cx-room,
+body .cx-chip,
+body .cx-search,
+body .cx-hit,
+body .cx-composer-inner,
+body .cx-emoji-pop,
+body .cx-bubble {
+  border-radius: var(--radius-md) !important;
+}
+body .cx-chip.cx-active,
+body .cx-room.cx-active {
+  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+  border-color: color-mix(in srgb, var(--primary) 34%, transparent) !important;
+  color: var(--text-main) !important;
+}
+body .cx-list-head,
+body .cx-panel-label,
+body .cx-unread span {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 600 !important;
+}
+body .cx-unread span {
+  border-radius: var(--radius-sm) !important;
+}
+body .cx-conn,
+body .cx-conn.cx-on {
+  box-shadow: none !important;
+}
+body .cx-send:not(:disabled):active {
+  transform: none !important;
+}
+
+/* Legacy blue identity bands on profiles and ID cards. */
+body .pf-id-band,
+body .ic-band {
+  background: var(--primary) !important;
+  background-image: none !important;
+}
+
+/* A few remaining gradient-clipped headlines. */
+body .admin-brand span,
+body .sn-brand,
+body .sn-premium,
+body .rc-success-word,
+body .stat-number,
+body .login-title,
+body .w-score,
+body .w-stat-value {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--text-main) !important;
+}
+body .sn-premium {
+  color: var(--amber) !important;
+  background: color-mix(in srgb, var(--amber) 12%, transparent) !important;
+  box-shadow: none !important;
+  animation: none !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Soften the remaining uppercase micro-labels and capsule tags. */
+body [class*="eyebrow"],
+body [class*="kicker"],
+body [class*="badge"],
+body [class*="pill"] {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body [class*="eyebrow"],
+body [class*="kicker"] {
+  font-weight: 600 !important;
+}
+
+/* Developer page: close the gap between the portrait card and the stat row
+   (the shared .container margin rule was winning over .dv-stats). */
+body .dv-page {
+  background-image: none !important;
+}
+body .dv-stats {
+  margin-top: 72px !important;
+}
+body .dv-portrait-foot,
+body .dv-status {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 600 !important;
+}
+body .dv-status {
+  border-radius: var(--radius-sm) !important;
+  font-size: 11.5px !important;
+}
+
+/* ---------------------------------------------------------- responsive */
+@media (max-width: 760px) {
+  body .w-hero { padding-top: 116px; }
+  body .w-section { padding: 54px 0; }
+  body .dv-stats { margin-top: 48px !important; }
+}
