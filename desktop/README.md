@@ -1,12 +1,14 @@
 # Exam Center (desktop shell)
 
-An exam-only Windows app for school-managed lab PCs. It is **not** a second
-codebase: it loads the existing web app, so login, the available-exams list, the
-paper and the result are exactly the ones the browser serves. The shell adds the
-controls a browser cannot give you on a machine the school controls.
+A Windows app for school-managed lab PCs that loads the hosted web app. It is
+**not** a second codebase: outside an exam it is an ordinary web window with the
+whole site available (dashboard, learning, assignments, chat, profile and so on).
+When a paper opens, every other page and app is closed for the student until the
+paper is submitted.
 
 ```
-student signs in  ->  available exams  ->  paper  ->  result
+student signs in  ->  whole website normally  ->  available exams
+                  ->  paper (everything else locked)  ->  result  ->  website
         (same web app, loaded from the school's server)
 ```
 
@@ -14,8 +16,8 @@ student signs in  ->  available exams  ->  paper  ->  result
 
 | Control | How |
 |---|---|
-| Exam-only routes | `client/src/utils/examShell.js` allows login, exams, paper, result, change-password and suspended; anything else returns to the exam list. The sidebar shows only **Exams**. |
-| No external navigation | The main process allows only the school's origin as a document and denies every new window. |
+| Whole site normally, locked during a paper | Every portal route loads normally outside a sitting. Once a paper is open, `client/src/utils/examShell.js` locks routing and `ExamSession` keeps the lock until submission; the native window also enters exam lockdown until `setExamActive(false)`. |
+| No external navigation | The main process allows only the school's origin as a document and denies every new window. While a paper is open, same-origin document navigation is also restricted to that paper. |
 | Screenshot / recording block | `setContentProtection(true)` hides the window from most capture paths. |
 | Cannot leave before submitting | The page marks the sitting active once the paper is on screen; the window refuses to close until it is submitted. A renderer crash clears the flag. |
 | App switching is blocked while a paper is open | The window becomes kiosk/fullscreen, always-on-top, hidden from the taskbar and non-minimisable/resizable/closable. Any blur, minimize, hide or fullscreen exit refocuses it, the Windows key and app-switch combinations are swallowed, and Alt+Tab / Alt+F4 / Win+D / Ctrl+Shift+Esc are registered as global shortcuts where Windows allows it. |
@@ -26,7 +28,7 @@ student signs in  ->  available exams  ->  paper  ->  result
 | Native activity is recorded | A refused close, blocked system shortcut, blocked popup/navigation and a second app launch are sent to the same proctoring catalogue the page uses (`nav_attempt`, `shortcut`, `new_tab`), tagged with source `shell`. |
 | One instance per PC | A second launch focuses the sitting already open and records the attempt. |
 | Server can require the shell | Set `EXAM_SHELL_REQUIRED=1` on the server and enter the same `EXAM_SHELL_KEY` in the shell setup. Every exam request is signed (HMAC, clock window, one-use nonce); a normal browser opening the paper URL is refused. |
-| Devtools / reload blocked | F12, Ctrl+Shift+I/J/C, F5, Ctrl+R, Ctrl+P, Ctrl+U, F11 and zoom shortcuts are swallowed. |
+| Devtools / reload blocked during a paper | While a paper is open F12, Ctrl+Shift+I/J/C, F5, Ctrl+R, Ctrl+P, Ctrl+U, F11 and zoom shortcuts are swallowed. Outside a sitting the app behaves like a normal web window. |
 | Answers flushed on leave | Blur, minimize, screen lock, suspend and Windows shutdown ask the page to sync immediately, on top of the five-second sync. |
 | Fresh login per student | The session uses an in-memory partition: cookies and storage are gone when the app exits, so the next student on a shared PC types their own credentials. The only exception is a sitting left open by a power cut, which is reopened from the encrypted marker for that one student. |
 
@@ -217,7 +219,7 @@ re-encrypts the settings with this PC's admin password.
 | Configuration area | Settings |
 |---|---|
 | School server / start URL | Optional protected server origin (overrides the setup screen's address when set). |
-| Exam window & kiosk | Kiosk mode, fullscreen, always-on-top, hide from taskbar, lock window during an active exam, block close before submission, content protection (screenshot/recording block). |
+| Exam window & kiosk | Kiosk mode, fullscreen, always-on-top, hide from taskbar, lock window during an active exam, block close before submission, content protection (screenshot/recording block). These apply only while a paper is open; the normal app window returns after submission. |
 | Browser, navigation & shortcuts | Block keyboard escape shortcuts, allow/block devtools, reload, zoom shortcuts, printing, downloads, extra-origin navigation, additional allowed origins allowlist. |
 | Clipboard | Allow/block copy, cut and paste independently. |
 | Camera monitoring | Enable camera, phone detection, covered/blocked/frozen camera detection. |
@@ -262,7 +264,7 @@ still be entered on the `--setup` screen; the address and exam key are saved to
 |---|---|
 | `EXAM_SHELL_URL` | Client/server origin. Overrides the default Vercel client, saved address and protected configuration; useful in development. |
 | `EXAM_SHELL_KEY` | Exam gate key. Overrides the key entered on the setup screen; must match the server's `EXAM_SHELL_KEY`. |
-| `EXAM_SHELL_KIOSK=1` / `=0` | Force kiosk (fullscreen, no menu) on or off. Packaged builds default to on unless the protected configuration sets otherwise. |
+| `EXAM_SHELL_KIOSK=1` / `=0` | Force kiosk (fullscreen, no menu) during an active paper on or off. Packaged builds default to on during exams unless the protected configuration sets otherwise; outside exams the window is normal. |
 | `EXAM_SHELL_CAMERA=1` / `=0` | Force camera monitoring on or off, overriding the protected configuration. |
 | `EXAM_SHELL_DEVTOOLS=1` / `=0` | Allow or block devtools in a packaged build. Never enable this in a lab. |
 
@@ -353,5 +355,7 @@ Android mappings:
   pinning alone is user-exitable.
 - Back button and recents blocked while `setExamActive(true)`.
 
-The route allow-list and all exam screens stay in the web app, so the APK only
-needs the container, the bridge and device provisioning.
+The active-exam route lock and all exam screens stay in the web app, so the APK
+only needs the container, the bridge and device provisioning. Outside a paper it
+loads the same full website normally; `setExamActive(true)` locks navigation to
+the paper until submission.

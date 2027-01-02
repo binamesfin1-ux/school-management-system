@@ -175,11 +175,11 @@
       <div class="checks">
         <label class="check">
           <input type="checkbox" id="kiosk">
-          <span>Start in kiosk mode<small>Fullscreen, locked-down exam window.</small></span>
+          <span>Use kiosk mode while a paper is open<small>Fullscreen, locked-down exam window; an ordinary web window otherwise.</small></span>
         </label>
         <label class="check">
           <input type="checkbox" id="fullscreen">
-          <span>Fullscreen window<small>Use the whole primary display.</small></span>
+          <span>Fullscreen while a paper is open<small>Use the whole primary display during an exam.</small></span>
         </label>
         <label class="check">
           <input type="checkbox" id="alwaysOnTop">
@@ -199,7 +199,7 @@
         </label>
         <label class="check">
           <input type="checkbox" id="contentProtection">
-          <span>Block screenshots and screen recording<small>Electron content protection (best effort).</small></span>
+          <span>Block screenshots while a paper is open<small>Electron content protection (best effort) during an exam.</small></span>
         </label>
       </div>
 
@@ -207,7 +207,7 @@
       <div class="checks">
         <label class="check">
           <input type="checkbox" id="blockShortcuts">
-          <span>Block keyboard escape shortcuts<small>F12, F5, F11, Ctrl+R/P/T/N/W, Alt+F4/Tab, Windows key, zoom.</small></span>
+          <span>Block keyboard escape shortcuts during a paper<small>F12, F5, F11, Ctrl+R/P/T/N/W, Alt+F4/Tab, Windows key, zoom.</small></span>
         </label>
         <label class="check">
           <input type="checkbox" id="allowDevTools">
@@ -227,7 +227,7 @@
         </label>
         <label class="check">
           <input type="checkbox" id="allowDownloads">
-          <span>Allow file downloads<small>Off by default.</small></span>
+          <span>Allow file downloads during a paper<small>Outside an exam downloads work normally.</small></span>
         </label>
         <label class="check full">
           <input type="checkbox" id="allowExternalNavigation">

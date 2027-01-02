@@ -126,15 +126,18 @@ export default function ExamSession() {
     clearInterval(timerRef.current);
     clearInterval(syncTimerRef.current);
     const sid = sessionDataRef.current?.session?._id;
+    let destination = `/student/exam-result/${sid}`;
     try {
       if (sid) {
         await api.post('/exams/sync', { sessionId: sid, elapsedSeconds: syncCounterRef.current, answers: answersRef.current });
         await api.post('/exams/submit', { sessionId: sid });
       }
-      navigate(`/student/exam-result/${sid}`);
     } catch {
-      navigate('/student/exams');
+      destination = '/student/exams';
     }
+    // Only a finished submission releases the app-wide exam lock.
+    setExamActive(false);
+    navigate(destination);
   }, [navigate]);
 
   // A manual submit opens the in-page confirmation. Native window.confirm is
@@ -485,9 +488,8 @@ export default function ExamSession() {
     });
   }, [data, submitted, monitoringAck, extensionState, authSession, examId, cameraCheck.state]);
 
-  // Leaving the page (submit, route change or the result screen) drops the
-  // native guard. Deliberately no dependencies: this is unmount only.
-  useEffect(() => () => setExamActive(false), []);
+  // The guard stays on until submitExam() explicitly releases it, even if the
+  // page is unmounted by an attempted route change during the paper.
 
   // Native shell observations and its flush request. The page already reports
   // blur/minimize/visibility itself, so nativeLifecycleEvent returns null for

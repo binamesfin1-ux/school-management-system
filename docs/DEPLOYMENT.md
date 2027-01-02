@@ -184,6 +184,9 @@ site). Test a restore before an exam term begins.
   by default, so no server URL setup is needed. Run `--setup` only to enter the
   server's `EXAM_SHELL_KEY` or to point at a self-hosted server; verify the
   health check passes.
+- Outside exams the shell acts as a normal web window with the whole site
+  available; when a paper opens, every other route and app is locked until the
+  paper is submitted.
 - Configure `--config` with the admin password and camera/kiosk policy.
 - Follow `desktop/docs/deployment-checklist.md` (camera indicator light, power
   loss, offline, kiosk, multi-monitor, rollback) on the real lab PCs.

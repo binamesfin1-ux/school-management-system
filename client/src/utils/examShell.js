@@ -1,9 +1,9 @@
-// Bridge to the exam-only native shell.
+// Bridge to the native desktop/Android shell.
 //
 // The desktop shell (desktop/src/preload.js) and the future Android shell expose
 // the same `window.examShell` object, so the web app never needs to know which
-// platform it is running on. In a normal browser the object is absent and every
-// helper here is a no-op.
+// platform it is running on. In a normal browser the object is absent and the
+// native helpers are no-ops; the active-exam route lock still works.
 
 const bridge = typeof window !== 'undefined' ? window.examShell : null;
 
@@ -50,20 +50,29 @@ export async function checkExamShellCamera(meta) {
   }
 }
 
-// The shell is exam-only: login, the available-exams list, the paper, the
-// result, and the two account states a student can legitimately land on.
-// Everything else in the portal stays in the browser app. Prefix entries match
-// their sub-paths (`/student/exam-session/<id>`).
-const SHELL_ALLOWED_PATHS = [
-  '/login',
-  '/student/exams',
-  '/student/exam-session',
-  '/student/exam-result',
-  '/student/change-password',
-  '/student/suspended'
-];
+// While a paper is open the whole app is locked to that paper until it is
+// submitted. Outside a sitting every page of the website is available normally,
+// in the shell and in a browser alike.
+const ACTIVE_EXAM_PREFIX = '/student/exam-session';
 
-export const SHELL_HOME_PATH = '/student/exams';
+let activeExam = null;
+const activeExamListeners = new Set();
+
+function examPathFor(meta) {
+  const raw = typeof meta?.examId === 'string' ? meta.examId.trim() : '';
+  const safeId = /^[A-Za-z0-9_-]{1,64}$/.test(raw) ? raw : '';
+  return safeId ? `${ACTIVE_EXAM_PREFIX}/${encodeURIComponent(safeId)}` : ACTIVE_EXAM_PREFIX;
+}
+
+function notifyActiveExam() {
+  for (const listener of activeExamListeners) {
+    try {
+      listener(activeExam ? { ...activeExam } : null);
+    } catch {
+      /* a subscriber must not break the page */
+    }
+  }
+}
 
 // Lifecycle kinds the browser page cannot observe because the native window
 // consumed them first. The page-owned signals (`blur`, `minimize`, `hide`,
@@ -107,11 +116,23 @@ function normalizePath(pathname) {
   return value.replace(/\/+$/, '');
 }
 
-export function isShellPathAllowed(pathname) {
+export function getActiveExamPath() {
+  return activeExam?.path || '';
+}
+
+// Returns where the app must redirect when a paper is active and `pathname` is
+// not that paper. An empty string means the route is allowed.
+export function activeExamRedirect(pathname) {
+  if (!activeExam) return '';
   const target = normalizePath(pathname);
-  return SHELL_ALLOWED_PATHS.some(
-    (path) => target === path || target.startsWith(`${path}/`)
-  );
+  if (target === activeExam.path || target.startsWith(`${activeExam.path}/`)) return '';
+  return activeExam.path;
+}
+
+export function onActiveExamChange(handler) {
+  if (typeof handler !== 'function') return () => {};
+  activeExamListeners.add(handler);
+  return () => { activeExamListeners.delete(handler); };
 }
 
 // Tells the native side whether a paper is on screen. The desktop shell refuses
@@ -120,9 +141,12 @@ export function isShellPathAllowed(pathname) {
 // forced exit on the next launch. The token only ever travels into the main
 // process; it is never exposed back to the page.
 export function setExamActive(active, meta) {
+  const nextActive = active === true;
+  activeExam = nextActive ? { path: examPathFor(meta) } : null;
+  notifyActiveExam();
   if (typeof bridge?.setExamActive !== 'function') return;
   try {
-    bridge.setExamActive(active === true, active === true ? meta : undefined);
+    bridge.setExamActive(nextActive, nextActive ? meta : undefined);
   } catch {
     /* the page must keep working even if the bridge fails */
   }

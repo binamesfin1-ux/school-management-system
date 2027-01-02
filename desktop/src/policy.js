@@ -2,8 +2,8 @@
 //
 // Deliberately Electron-free so the rules can be unit tested now and reused by
 // the future Android (Capacitor) shell. This module only answers "is this URL
-// the school's server?" and "where does the app start?". The exam-only *route*
-// allow-list lives in the web app (client/src/utils/examShell.js) because React
+// the school's server?" and "where does the app start?". The active-exam route
+// lock lives in the web app (client/src/utils/examShell.js) because React
 // Router changes the URL without a document navigation, which the native layer
 // never sees.
 

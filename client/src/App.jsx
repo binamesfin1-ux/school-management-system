@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import { activeExamRedirect, getActiveExamPath, onActiveExamChange } from './utils/examShell';
 
 import Welcome from './pages/Welcome';
 import Developer from './pages/Developer';
@@ -172,10 +173,45 @@ function RouteFallback() {
   );
 }
 
+// While a paper is open the whole app is closed except for that paper. Outside
+// a sitting every portal route loads normally, in the desktop shell and in a
+// browser alike.
+function ActiveExamGate({ children }) {
+  const location = useLocation();
+  const [lockedPath, setLockedPath] = useState(() => getActiveExamPath());
+
+  useEffect(() => onActiveExamChange(() => setLockedPath(getActiveExamPath())), []);
+
+  useEffect(() => {
+    if (!lockedPath) return undefined;
+    const onClick = (event) => {
+      const anchor = event.target && typeof event.target.closest === 'function'
+        ? event.target.closest('a[href]')
+        : null;
+      if (!anchor) return;
+      try {
+        const url = new URL(anchor.getAttribute('href'), window.location.href);
+        if (url.origin === window.location.origin && !activeExamRedirect(url.pathname)) return;
+      } catch {
+        /* an unparseable link is blocked below */
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [lockedPath]);
+
+  const redirect = activeExamRedirect(location.pathname);
+  if (redirect) return <Navigate to={redirect} replace />;
+  return children;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <Suspense fallback={<RouteFallback />}>
+      <ActiveExamGate>
       <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/welcome" element={<Welcome />} />
@@ -455,6 +491,7 @@ export default function App() {
 
 <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </ActiveExamGate>
       </Suspense>
     </ErrorBoundary>
   );

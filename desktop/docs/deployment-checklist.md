@@ -41,6 +41,12 @@ With electron-builder, `CSC_LINK` (path/base64 to the `.pfx`) and
       executable.
 - [ ] The shell opens the hosted Vercel client by default; no `--setup` is
       needed unless a self-hosted server URL or an exam gate key must be saved.
+- [ ] Outside an exam, sign in and open several website pages (dashboard,
+      learning, assignments, profile) to confirm the whole site loads normally
+      in an ordinary, resizable window.
+- [ ] Start a practice paper: confirm every other route redirects back to the
+      paper, window lockdown starts, and submitting restores the normal window
+      and full website access.
 - [ ] `--config` has the intended protected policy (kiosk, shortcuts, clipboard,
       camera, proxy), the admin password is stored in the school's password
       manager, and a known export copy is kept for rollback/other PCs.

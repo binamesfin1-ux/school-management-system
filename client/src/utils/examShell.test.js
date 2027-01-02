@@ -146,6 +146,61 @@ describe('desktop shell camera warning bridge', () => {
   });
 });
 
+describe('active exam route lock', () => {
+  it('closes every route except the open paper and exposes submit-only unlock', async () => {
+    const setExamActive = vi.fn();
+    window.examShell = {
+      isShell: true,
+      platform: 'win32',
+      version: '0.1.0',
+      setExamActive
+    };
+    const {
+      activeExamRedirect,
+      getActiveExamPath,
+      onActiveExamChange,
+      setExamActive: setActive
+    } = await import('./examShell');
+    const events = [];
+    const unsubscribe = onActiveExamChange((value) => events.push(value));
+
+    expect(getActiveExamPath()).toBe('');
+    expect(activeExamRedirect('/student/dashboard')).toBe('');
+
+    setActive(true, { examId: 'exam-123' });
+    expect(setExamActive).toHaveBeenCalledWith(true, { examId: 'exam-123' });
+    expect(getActiveExamPath()).toBe('/student/exam-session/exam-123');
+    expect(activeExamRedirect('/student/exam-session/exam-123')).toBe('');
+    expect(activeExamRedirect('/student/dashboard')).toBe('/student/exam-session/exam-123');
+    expect(activeExamRedirect('/login')).toBe('/student/exam-session/exam-123');
+    expect(events).toHaveLength(1);
+
+    setActive(false);
+    expect(setExamActive).toHaveBeenLastCalledWith(false, undefined);
+    expect(getActiveExamPath()).toBe('');
+    expect(activeExamRedirect('/student/dashboard')).toBe('');
+    expect(events).toHaveLength(2);
+
+    unsubscribe();
+    setActive(true, { examId: 'exam-456' });
+    expect(events).toHaveLength(2);
+  });
+
+  it('guards routes in a browser and handles malformed exam ids safely', async () => {
+    delete window.examShell;
+    const {
+      activeExamRedirect,
+      getActiveExamPath,
+      setExamActive: setActive
+    } = await import('./examShell');
+
+    setActive(true, { examId: '../../dashboard' });
+    expect(getActiveExamPath()).toBe('/student/exam-session');
+    expect(activeExamRedirect('/student/exam-session/real-id')).toBe('');
+    expect(activeExamRedirect('/student/dashboard')).toBe('/student/exam-session');
+  });
+});
+
 describe('desktop shell camera violation bridge', () => {
   it('subscribes to native camera violations and passes the payload through', async () => {
     const unsubscribe = vi.fn();

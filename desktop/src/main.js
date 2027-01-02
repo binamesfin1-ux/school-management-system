@@ -1,9 +1,10 @@
-// Exam-only desktop shell.
+// Desktop shell for the hosted school web app.
 //
-// This is not a second app: it loads the school's existing web app and adds the
-// controls a browser cannot provide on a managed Windows PC:
+// Outside a sitting it behaves like an ordinary web window that loads the whole
+// site from the network. While a paper is open it adds the controls a browser
+// cannot provide on a managed Windows PC:
 //
-//   1. a kiosk window that cannot be navigated or switched away from,
+//   1. a locked exam window that cannot be navigated or switched away from,
 //   2. content protection (the paper stays out of screenshots/recordings),
 //   3. a hard block on closing the window while a paper is open,
 //   4. a native bridge the page uses to mark the sitting active and to flush
@@ -12,7 +13,7 @@
 //   6. native activity (refused close, blocked shortcut/popup/second launch)
 //      forwarded to the same proctoring catalogue the page uses.
 //
-// The web app decides which routes are exam-only (client/src/utils/examShell.js)
+// The web app locks every route except the active paper (client/src/utils/examShell.js)
 // because React Router never triggers a document navigation. This process keeps
 // the trusted boundary: only the school's origin may load, and no second window
 // may open.
@@ -31,8 +32,8 @@ const {
   buildSignedHeaders, normalizeExamKey, isValidExamKey, normalizeDeviceId, newDeviceId
 } = require('./shellAuth');
 const {
-  DEFAULT_SERVER_URL, normalizeServerUrl, originOf, isSameOrigin, apiOriginFor,
-  buildStartUrl, buildExamResumeUrl, buildProbeUrl
+  DEFAULT_SERVER_URL, EXAM_SESSION_PATH, normalizeServerUrl, originOf, isSameOrigin,
+  apiOriginFor, buildStartUrl, buildExamResumeUrl, buildProbeUrl
 } = require('./policy');
 const {
   normalizeSittingMeta, makeSittingMarker, touchMarker, markExit, buildExitReport
@@ -119,6 +120,7 @@ let configWindow = null;
 let pendingConfigImportPath = '';
 let appPrepared = false;
 let examActive = false;
+let activeExamId = '';
 let lastMarkerTouch = 0;
 let refocusTimer = null;
 // A sitting left open by a power cut or hard kill. Captured before the forced
@@ -517,7 +519,28 @@ function shortcutOptions() {
   };
 }
 
+function examIdFromMeta(meta) {
+  const id = meta && typeof meta.examId === 'string' ? meta.examId.trim() : '';
+  return /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : '';
+}
+
+function activeExamPath() {
+  return activeExamId
+    ? `${EXAM_SESSION_PATH}/${encodeURIComponent(activeExamId)}`
+    : EXAM_SESSION_PATH;
+}
+
 function navigationAllowed(target, origin) {
+  if (examActive) {
+    if (!isSameOrigin(target, origin)) return false;
+    try {
+      const pathname = new URL(target).pathname;
+      const examPath = activeExamPath();
+      return pathname === examPath || pathname.startsWith(`${examPath}/`);
+    } catch {
+      return false;
+    }
+  }
   if (isSameOrigin(target, origin)) return true;
   const browser = policy().browser;
   if (!browser.allowExternalNavigation) return false;
@@ -974,10 +997,11 @@ function configureSession() {
   } catch {
     /* older Electron without the handler */
   }
-  // The paper is the only content this app ever shows; downloads are refused
-  // unless the protected configuration explicitly enables them.
+  // Downloads are refused while a paper is open unless the protected
+  // configuration explicitly enables them. Outside a sitting the app behaves
+  // like the normal website.
   ses.on('will-download', (event) => {
-    if (!policy().browser.allowDownloads) event.preventDefault();
+    if (examActive && !policy().browser.allowDownloads) event.preventDefault();
   });
 
   // Sign requests to the school server when an exam key is configured. The
@@ -1024,12 +1048,15 @@ function sendLifecycle(kind) {
 // closable. This is the in-app half of "do not open another app"; the OS half is
 // Assigned Access / Shell Launcher. Everything is restored on submit, crash and
 // exam deactivation so the machine is never trapped.
-function setExamLockdown(active) {
+function setExamLockdown(active, examId = '') {
   examActive = active === true;
+  if (!examActive) activeExamId = '';
+  else if (examId) activeExamId = examId;
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const win = mainWindow;
   try {
     if (active) {
+      win.setContentProtection(contentProtectionEnabled());
       if (lockDuringExam()) {
         if (kioskEnabled()) win.setKiosk(true);
         if (fullscreenWindowEnabled()) win.setFullScreen(true);
@@ -1050,6 +1077,8 @@ function setExamLockdown(active) {
       }
       win.setClosable(!blockCloseDuringExam());
     } else {
+      // A paper is not open, so the app is an ordinary web window again.
+      win.setContentProtection(false);
       win.setAlwaysOnTop(false);
       win.setSkipTaskbar(false);
       win.setClosable(true);
@@ -1057,13 +1086,8 @@ function setExamLockdown(active) {
       win.setMaximizable(true);
       win.setResizable(true);
       try { win.setVisibleOnAllWorkspaces(false); } catch { /* older Electron */ }
-      if (kioskEnabled()) {
-        win.setKiosk(true);
-        win.setFullScreen(true);
-      } else {
-        win.setKiosk(false);
-        win.setFullScreen(fullscreenWindowEnabled());
-      }
+      try { win.setKiosk(false); } catch { /* older Electron */ }
+      try { win.setFullScreen(false); } catch { /* older Electron */ }
       unregisterLockShortcuts();
       if (refocusTimer) {
         clearTimeout(refocusTimer);
@@ -1202,16 +1226,12 @@ function createMainWindow(serverUrl) {
     return;
   }
 
-  const kiosk = kioskEnabled();
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
     minWidth: 1024,
     minHeight: 700,
     show: false,
-    kiosk,
-    fullscreen: fullscreenWindowEnabled(),
-    skipTaskbar: kiosk && hideTaskbarEnabled(),
     autoHideMenuBar: true,
     backgroundColor: '#0f172a',
     title: 'Exam Center',
@@ -1237,9 +1257,9 @@ function createMainWindow(serverUrl) {
   });
 
   mainWindow.removeMenu();
-  // Keep the paper out of screenshots, screen shares and most recorders unless
-  // the school explicitly relaxes that in the protected configuration.
-  mainWindow.setContentProtection(contentProtectionEnabled());
+  // Content protection turns on only while a paper is open, in
+  // setExamLockdown(), so the app is an ordinary web window before/after exams.
+  mainWindow.setContentProtection(false);
 
   const contents = mainWindow.webContents;
 
@@ -1261,16 +1281,20 @@ function createMainWindow(serverUrl) {
     return { action: 'deny' };
   });
   contents.on('will-attach-webview', (event) => event.preventDefault());
-  // No native right-click menu: it offers Back/Reload/Save/Inspect escape
-  // hatches. The page still reports its own contextmenu observation.
-  contents.on('context-menu', (event) => event.preventDefault());
+  // The native right-click menu offers Back/Reload/Save/Inspect escape hatches
+  // during an exam; outside a sitting the website behaves normally.
+  contents.on('context-menu', (event) => {
+    if (examActive) event.preventDefault();
+  });
 
   // Devtools and page reloads are escape hatches during a paper: a reload can
   // drop unflushed answers and devtools expose the state. Block both, plus
   // zoom shortcuts that could hide the timer, the Start menu and window cycles.
   // The Windows key / Alt+Tab never reach this event; globalShortcut and kiosk
-  // handle those in setExamLockdown().
+  // handle those in setExamLockdown(). Outside a paper the app is just a web
+  // window again.
   contents.on('before-input-event', (event, input) => {
+    if (!examActive) return;
     if (!isBlockedShortcut(input, shortcutOptions())) return;
     event.preventDefault();
     sendLifecycle('shortcut-blocked');
@@ -1280,7 +1304,7 @@ function createMainWindow(serverUrl) {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     mainWindow.show();
     if (examActive) setExamLockdown(true);
-    else if (kiosk) mainWindow.focus();
+    else mainWindow.focus();
   });
 
   // Every way the OS can take the paper away is followed by an attempt to put it
@@ -1352,6 +1376,7 @@ function createMainWindow(serverUrl) {
   mainWindow.on('closed', () => {
     mainWindow = null;
     examActive = false;
+    activeExamId = '';
     stopCameraProbe();
     unregisterLockShortcuts();
     if (refocusTimer) {
@@ -1716,7 +1741,8 @@ function registerIpc() {
       return;
     }
     const active = !!(payload && payload.active === true);
-    setExamLockdown(active);
+    const meta = payload && payload.meta && typeof payload.meta === 'object' ? payload.meta : null;
+    setExamLockdown(active, active ? examIdFromMeta(meta) : '');
     if (active) {
       startSitting(payload && payload.meta);
       startCameraMonitor(payload && payload.meta);
