@@ -11,7 +11,7 @@
 //     openConfig(), checkCamera(meta) }
 //
 // `appName` (alias `shellName`) is the native app's display name. The Android
-// wrapper should expose the same fields (for example "Exam Center") so the web
+// wrapper should expose the same fields (for example "EduOS One") so the web
 // app can show the right identity on both platforms.
 
 const { contextBridge, ipcRenderer } = require('electron');
@@ -21,14 +21,16 @@ function readArgument(prefix) {
   return hit ? hit.slice(prefix.length) : '';
 }
 
+const DEFAULT_APP_NAME = 'EduOS One';
+
 function readAppName() {
   const raw = readArgument('--exam-shell-name=');
-  if (!raw) return 'Exam Center';
+  if (!raw) return DEFAULT_APP_NAME;
   try {
     const decoded = decodeURIComponent(raw).trim().replace(/\s+/g, ' ');
-    return decoded ? decoded.slice(0, 80) : 'Exam Center';
+    return decoded ? decoded.slice(0, 80) : DEFAULT_APP_NAME;
   } catch {
-    return 'Exam Center';
+    return DEFAULT_APP_NAME;
   }
 }
 
@@ -153,7 +155,7 @@ contextBridge.exposeInMainWorld('examShell', {
     ipcRenderer.send('exam-shell:retry');
   },
 
-  // Opens the password-protected Exam Center configuration window. The main
+  // Opens the password-protected EduOS One configuration window. The main
   // process asks for the admin password whenever a protected file exists.
   openConfig() {
     ipcRenderer.send('exam-shell:open-config');

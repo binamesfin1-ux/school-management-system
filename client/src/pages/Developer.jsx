@@ -122,9 +122,9 @@ export default function Developer() {
 
       <nav className="landing-nav dv-nav">
         <div className="container nav-inner">
-          <Link to="/welcome" className="nav-brand" aria-label="EduOS home">
+          <Link to="/welcome" className="nav-brand" aria-label="EduOS One home">
             <BrandMark size={22} />
-            <span className="brand-grad">EduOS</span>
+            <span className="brand-grad">EduOS One</span>
           </Link>
           <div className="nav-cta">
             <Link to="/welcome#contact" className="btn btn-ghost dv-nav-link">Contact</Link>

@@ -1,0 +1,75 @@
+/* Touch pull-to-refresh indicator used by the mobile web app and Android APK.
+   It hangs under the status bar and drops in as the page is pulled down. */
+
+.pull-refresh {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px 9px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 38%, var(--card-border));
+  background: color-mix(in srgb, var(--surface-raised) 94%, transparent);
+  color: var(--text-main);
+  box-shadow: 0 16px 38px -20px rgba(0, 0, 0, .75), inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, calc(-64px + var(--pull-offset, 0px)));
+  transition: opacity .18s ease, transform .12s ease, visibility .18s;
+}
+
+.pull-refresh.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.pull-refresh.is-refreshing {
+  transform: translate(-50%, 0);
+  transition: opacity .18s ease, transform .2s cubic-bezier(.2, .8, .2, 1);
+}
+
+.pull-refresh-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  transform: rotate(calc(var(--pull-progress, 0) * 180deg));
+  transition: transform .1s linear, background .18s ease;
+}
+
+.pull-refresh.is-ready .pull-refresh-icon {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.pull-refresh.is-refreshing .pull-refresh-icon {
+  transform: none;
+  transition: none;
+}
+
+.pull-refresh-icon .spinner {
+  width: 15px;
+  height: 15px;
+  border-width: 2px;
+}
+
+.pull-refresh-label { white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pull-refresh,
+  .pull-refresh-icon,
+  .pull-refresh.is-refreshing { transition-duration: .01s; }
+  .pull-refresh-icon { transform: none; }
+}

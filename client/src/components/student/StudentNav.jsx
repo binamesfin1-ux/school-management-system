@@ -170,7 +170,7 @@ export default function StudentNav({ children }) {
             {session?.school_logo
               ? <img src={session.school_logo} alt="" className="sn-brand-logo" />
               : null}
-            EduOS
+            EduOS One
             {PREMIUM_UI_ENABLED && isPremium && <span className="sn-premium">👑 PREMIUM</span>}
           </div>
           <button className="sn-hamburger" onClick={() => setCollapsed(c => !c)} title={collapsed ? 'Expand menu' : 'Collapse menu'}>

@@ -695,7 +695,7 @@ export default function ExamSession() {
           <p className="text-muted" style={{ fontSize: 13, marginBottom: 14 }}>
             This exam is monitored. Your activity — switching tabs or windows, opening other pages,
             copying or pasting, blocked shortcuts and going idle — is recorded and reported to your invigilator.
-            A working camera is required before the paper opens in the Exam Center app. It is checked for
+            A working camera is required before the paper opens in the EduOS One app. It is checked for
             phones being used to photograph the paper, and a still image of a detected phone is attached to
             your exam record. If the camera is covered, blocked, frozen or switched off during the exam, that
             is also reported to the invigilator.

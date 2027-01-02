@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Exam Center configuration</title>
+  <title>EduOS One configuration</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -133,7 +133,7 @@
 <body>
   <main class="card narrow" id="lockView" hidden>
     <span class="badge">Protected configuration</span>
-    <h1>Unlock Exam Center configuration</h1>
+    <h1>Unlock EduOS One configuration</h1>
     <p id="lockReason">Enter the admin password to view or change this computer&rsquo;s exam settings.</p>
     <label class="field" for="unlockPassword">Admin password</label>
     <input id="unlockPassword" type="password" autocomplete="current-password" spellcheck="false">
@@ -145,7 +145,7 @@
   </main>
 
   <main class="card" id="editorView" hidden>
-    <span class="badge">Exam Center</span>
+    <span class="badge">EduOS One</span>
     <h1>Secure configuration</h1>
     <p id="editorIntro">
       These settings mirror the enforceable parts of Safe Exam Browser&rsquo;s
@@ -594,7 +594,7 @@
         $('newPassword').value = '';
         $('newConfirm').value = '';
         applyMode();
-        showSuccess('Configuration saved and encrypted. Restart Exam Center to apply server, window, shortcut and network changes.');
+        showSuccess('Configuration saved and encrypted. Restart EduOS One to apply server, window, shortcut and network changes.');
       } catch {
         showError('Could not save the configuration.');
       } finally {
@@ -672,7 +672,7 @@
         }
         openEditor(defaults, '', false);
       } catch {
-        lockReason.textContent = 'Could not read the Exam Center configuration status.';
+        lockReason.textContent = 'Could not read the EduOS One configuration status.';
         showView('lock');
       }
     }

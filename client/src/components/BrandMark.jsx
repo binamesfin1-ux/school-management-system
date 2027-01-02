@@ -1,6 +1,6 @@
 import appIcon from '../assets/logo.png';
 
-export default function BrandMark({ size = 20, alt = 'EduOS', className = '', fill = false, style = {} }) {
+export default function BrandMark({ size = 20, alt = 'EduOS One', className = '', fill = false, style = {} }) {
   return (
     <img
       src={appIcon}

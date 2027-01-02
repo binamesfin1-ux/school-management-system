@@ -130,6 +130,9 @@ export default function AppShell({
     return hit ? hit.group : '';
   }, [flat, location.pathname]);
 
+  // AI workspaces are a single focused screen: the page fills the viewport and
+  // only the chat thread scrolls, so the marketing footer is left off.
+  const isAiWorkspace = /\/(tutor|ai-tools|bnexus)\/?$/.test(location.pathname);
   const style = accent ? { '--shell-accent': accent } : undefined;
   const rootClass = ['shell', rail ? 'is-rail' : '', drawer ? 'drawer-open' : '', className].filter(Boolean).join(' ');
   const content = children !== undefined ? children : <Outlet />;
@@ -152,7 +155,7 @@ export default function AppShell({
             {logoSrc ? <img src={logoSrc} alt="" /> : <BrandMark fill />}
           </span>
           <span className="shell-brand-text">
-            <strong>EduOS</strong>
+            <strong>EduOS One</strong>
             <small>{workspace}</small>
           </span>
           <button
@@ -281,8 +284,8 @@ export default function AppShell({
           </div>
         </header>
 
-        <main className="shell-content">{content}</main>
-        {footer && <SiteFooter variant="app" workspace={workspace} />}
+        <main className={`shell-content${isAiWorkspace ? ' shell-content-ai' : ''}`}>{content}</main>
+        {footer && !isAiWorkspace && <SiteFooter variant="app" workspace={workspace} />}
       </div>
     </div>
   );

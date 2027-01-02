@@ -233,7 +233,7 @@ function refreshPolicyState() {
   policyState = {
     configured: true,
     locked: true,
-    reason: 'Enter the admin password to unlock the protected Exam Center configuration.',
+    reason: 'Enter the admin password to unlock the protected EduOS One configuration.',
     policy: normalizeConfig(DEFAULT_CONFIG)
   };
   return policyState;
@@ -1437,7 +1437,7 @@ function openSetup() {
     maximizable: false,
     show: false,
     backgroundColor: '#0f172a',
-    title: 'Exam Center setup',
+    title: `${SHELL_NAME} setup`,
     webPreferences: {
       preload: path.join(__dirname, 'setup-preload.js'),
       contextIsolation: true,
@@ -1476,7 +1476,7 @@ function openConfig() {
     resizable: true,
     show: false,
     backgroundColor: '#0f172a',
-    title: 'Exam Center configuration',
+    title: `${SHELL_NAME} configuration`,
     webPreferences: {
       preload: path.join(__dirname, 'config-preload.js'),
       contextIsolation: true,
@@ -1675,10 +1675,10 @@ function registerIpc() {
   ipcMain.handle('exam-config:pick-import', async () => {
     const parent = configWindow && !configWindow.isDestroyed() ? configWindow : undefined;
     const result = await dialog.showOpenDialog(parent, {
-      title: 'Import Exam Center configuration',
+      title: `Import ${SHELL_NAME} configuration`,
       properties: ['openFile'],
       filters: [
-        { name: 'Exam Center configuration', extensions: ['examconfig', 'json'] },
+        { name: `${SHELL_NAME} configuration`, extensions: ['examconfig', 'json'] },
         { name: 'All files', extensions: ['*'] }
       ]
     });
@@ -1716,9 +1716,9 @@ function registerIpc() {
     }
     const parent = configWindow && !configWindow.isDestroyed() ? configWindow : undefined;
     const result = await dialog.showSaveDialog(parent, {
-      title: 'Export Exam Center configuration',
-      defaultPath: 'ExamCenter.examconfig',
-      filters: [{ name: 'Exam Center configuration', extensions: ['examconfig'] }]
+      title: `Export ${SHELL_NAME} configuration`,
+      defaultPath: 'EduOS One.examconfig',
+      filters: [{ name: `${SHELL_NAME} configuration`, extensions: ['examconfig'] }]
     });
     if (result.canceled || !result.filePath) return { ok: false, canceled: true };
     try {

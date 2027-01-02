@@ -1,4 +1,4 @@
-# Exam Center deployment checklist
+# EduOS One deployment checklist
 
 Use this before a real sitting. It covers the operational failures that an
 in-app test cannot prove: signing, power, network, monitors and account rights.
@@ -6,16 +6,16 @@ in-app test cannot prove: signing, power, network, monitors and account rights.
 ## 1. Build and sign the installer
 
 - [ ] `cd desktop && npm ci && npm test && npm run dist`
-- [ ] The artifact is `desktop/dist/ExamCenter-<version>-setup.exe`.
+- [ ] The artifact is `desktop/dist/EduOSOne-<version>-setup.exe`.
 - [ ] Sign it with the school's code-signing certificate before copying it to a
       lab. An unsigned installer triggers SmartScreen on every PC.
 
 ```powershell
 # Example: sign on a Windows build machine.
 $cert = Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -like '*EduProject*' }
-Set-AuthenticodeSignature -FilePath .\dist\ExamCenter-0.1.0-setup.exe `
+Set-AuthenticodeSignature -FilePath .\dist\EduOSOne-0.1.0-setup.exe `
   -Certificate $cert -TimestampServer 'http://timestamp.digicert.com'
-Get-AuthenticodeSignature .\dist\ExamCenter-0.1.0-setup.exe | Format-List Status
+Get-AuthenticodeSignature .\dist\EduOSOne-0.1.0-setup.exe | Format-List Status
 ```
 
 With electron-builder, `CSC_LINK` (path/base64 to the `.pfx`) and

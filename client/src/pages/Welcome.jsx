@@ -357,7 +357,7 @@ export default function Welcome() {
         <div className="container w-nav-inner">
           <Link to="/welcome" className="nav-brand" onClick={closeMenu}>
             <BrandMark size={24} />
-            <span className="brand-grad">EduOS</span>
+            <span className="brand-grad">EduOS One</span>
           </Link>
 
           <div className="w-nav-links">
@@ -898,7 +898,7 @@ export default function Welcome() {
           <div className="w-footer-brand">
             <Link to="/welcome" className="nav-brand">
               <BrandMark size={24} />
-              <span className="brand-grad">EduOS</span>
+              <span className="brand-grad">EduOS One</span>
             </Link>
             <p>
               A multi-school SaaS platform for every grade from 1 to 12 — curriculum, exams,
@@ -933,7 +933,7 @@ export default function Welcome() {
         </div>
 
         <div className="container w-footer-bottom">
-          <span>© {new Date().getFullYear()} EduOS · Multi-School Management Platform</span>
+          <span>© {new Date().getFullYear()} EduOS One · Multi-School Management Platform</span>
           <span>Built with React, Node.js and MongoDB · Cloud or school-network deployment</span>
         </div>
       </footer>

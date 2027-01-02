@@ -60,7 +60,7 @@ describe('same-origin navigation', () => {
 describe('entry points', () => {
   test('the shell starts on the login page and probes the health endpoint', () => {
     assert.equal(START_PATH, '/login');
-    assert.equal(SHELL_NAME, 'Exam Center');
+    assert.equal(SHELL_NAME, 'EduOS One');
     assert.equal(buildStartUrl('https://exams.school.edu.et/'), 'https://exams.school.edu.et/login');
     assert.equal(buildProbeUrl('https://exams.school.edu.et'), 'https://exams.school.edu.et/api/health');
     assert.equal(buildStartUrl('nonsense'), '');

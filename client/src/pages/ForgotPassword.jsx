@@ -128,7 +128,7 @@ export default function ForgotPassword() {
           style={wide ? undefined : { textAlign: 'center', marginBottom: 20 }}
         >
           <BrandMark size={34} style={{ margin: '0 auto 10px' }} />
-          <h1 className="login-title">EduOS</h1>
+          <h1 className="login-title">EduOS One</h1>
           {title && <p className="text-muted">{title}</p>}
           {subtitle && <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>{subtitle}</p>}
         </div>

@@ -31,11 +31,11 @@ describe('native shell app name bridge', () => {
 
     vi.resetModules();
     window.examShell = { isShell: true, appName: '   ', platform: 'win32', version: '0.1.0' };
-    expect((await import('./examShell')).examShellName).toBe('Exam Center');
+    expect((await import('./examShell')).examShellName).toBe('EduOS One');
 
     vi.resetModules();
     delete window.examShell;
-    expect((await import('./examShell')).examShellName).toBe('EduOS');
+    expect((await import('./examShell')).examShellName).toBe('EduOS One');
   });
 });
 

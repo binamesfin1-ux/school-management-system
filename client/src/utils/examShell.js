@@ -19,8 +19,8 @@ export const examShellVersion = bridge?.version || '';
 // The native program/APK supplies its own display name through the bridge.
 // Older shell builds and normal browsers fall back to the product name.
 export const examShellName = isExamShell
-  ? cleanShellName(bridge?.appName) || cleanShellName(bridge?.shellName) || 'Exam Center'
-  : 'EduOS';
+  ? cleanShellName(bridge?.appName) || cleanShellName(bridge?.shellName) || 'EduOS One'
+  : 'EduOS One';
 export const canOpenExamShellConfig = typeof bridge?.openConfig === 'function';
 export const canCheckExamShellCamera = typeof bridge?.checkCamera === 'function';
 

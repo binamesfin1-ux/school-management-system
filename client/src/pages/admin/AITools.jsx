@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import api from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import BnexusChat from '../../components/BnexusChat';
-import ModelSelector from '../../components/ModelSelector';
 import Markdown from '../../components/studio/Markdown';
 import HtmlMath from '../../components/HtmlMath';
 import { sanitizeHtml } from '../../utils/sanitizeHtml';
@@ -91,39 +90,45 @@ export default function AITools() {
   };
 
   return (
-    <div className="page fade-in">
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
-        <div>
-          <h2 className="page-title">AI Tools</h2>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>
+    <div className="page fade-in ai-page ai-tools-page">
+      <header className="ai-tools-topbar">
+        <div className="ai-tools-heading">
+          <h2 className="ai-tools-title">AI Tools</h2>
+          <p className="ai-tools-blurb">
             {ROLE_BLURB[role] || 'Ask the BnexusAI assistant anything.'}
             {offline && ' The AI is currently offline.'}
           </p>
         </div>
-        <ModelSelector onChange={setModel} />
-      </div>
-
-      <div className="flex flex-wrap gap-2" style={{ marginBottom: 16 }}>
-        {tabs.map(t => (
-          <button
-            key={t.key}
-            className={`btn btn-sm ${tab === t.key ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setTab(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+        <div className="ai-tools-tabs" role="tablist" aria-label="AI tools">
+          {tabs.map(t => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              className={`ai-tools-tab${tab === t.key ? ' is-active' : ''}`}
+              onClick={() => setTab(t.key)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </header>
 
       {tab === 'chat' && (
-        <BnexusChat
-          userType="admin"
-          keyPrefix={`${session?.school_id || 'school'}_admin_${session?.admin_id || 'none'}`}
-          model={model}
-          embedded
-        />
+        <div className="ai-tools-chat">
+          <BnexusChat
+            userType="admin"
+            keyPrefix={`${session?.school_id || 'school'}_admin_${session?.admin_id || 'none'}`}
+            model={model}
+            embedded
+            onModelChange={setModel}
+          />
+        </div>
       )}
 
+      {tab !== 'chat' && (
+      <div className="ai-tools-body">
       {tab === 'lesson' && (
         <div className="glass card" style={{ marginBottom: 16 }}>
           <div className="panel-title">Generate a Lesson Plan</div>
@@ -235,6 +240,8 @@ export default function AITools() {
       )}
 
       {error && <div className="error-text">{error}</div>}
+      </div>
+      )}
     </div>
   );
 }

@@ -5,15 +5,17 @@ import { useAuth } from '../../context/AuthContext';
 import BnexusChat from '../../components/BnexusChat';
 import Modal from '../../components/ui/Modal';
 import Icon from '../../components/Icon';
+import ModelSelector from '../../components/ModelSelector';
 import Markdown from '../../components/studio/Markdown';
 import StudioHeader from '../../components/studio/StudioHeader';
 import HistorySidebar from '../../components/studio/HistorySidebar';
 import ContextPanel from '../../components/studio/ContextPanel';
 import MessageBubble from '../../components/studio/MessageBubble';
 import Composer from '../../components/studio/Composer';
+import ConnectionBadge from '../../components/studio/ConnectionBadge';
 import SuggestedPrompts from '../../components/studio/SuggestedPrompts';
 import ToolModal from '../../components/studio/ToolModal';
-import { loadStudio, persistStudio, statusMeta, styleToRequest, STYLES } from '../../components/studio/studioUtils';
+import { loadStudio, persistStudio, styleToRequest, STYLES } from '../../components/studio/studioUtils';
 import '../pages.css';
 import '../../components/studio/studio.css';
 
@@ -110,8 +112,6 @@ export default function AiTutor() {
   }, [searchParams]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, busy, streamingText]);
-
-  const meta = statusMeta(aiStatus, { checking: statusChecking, requestFailed });
 
   // Atomically update the active conversation. If none exists yet (a brand new
   // student who has never asked anything), one is created on first use.
@@ -311,15 +311,20 @@ export default function AiTutor() {
   const subjects = context?.subjects || [];
   const lastAIIndex = (() => { for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === 'ai') return i; return -1; })();
 
+  const connectionBadge = (
+    <ConnectionBadge
+      status={aiStatus}
+      checking={statusChecking}
+      requestFailed={requestFailed}
+      onRetry={loadStatus}
+    />
+  );
+
   return (
-    <div className="page fade-in studio">
+    <div className="page fade-in ai-page studio">
       <StudioHeader
-        status={meta}
-        checking={statusChecking}
-        onRetryStatus={loadStatus}
         mode={view}
         onMode={(m) => { setView(m); setError(''); setHistoryOpen(false); }}
-        onModel={setModel}
         onToggleHistory={() => setHistoryOpen(o => !o)}
         historyOpen={historyOpen}
         savedCount={saved.length}
@@ -330,46 +335,25 @@ export default function AiTutor() {
       />
 
       {view === 'chat' ? (
-        <BnexusChat userType="student" keyPrefix={keyPrefix} model={model} embedded />
+        <BnexusChat
+          userType="student"
+          keyPrefix={keyPrefix}
+          model={model}
+          embedded
+          onModelChange={setModel}
+          statusNode={connectionBadge}
+        />
       ) : (
         <>
-          <div className="studio-focus-bar" aria-label="Study focus">
-            <span className="studio-focus-icon"><Icon name="bookOpen" size={15} /></span>
-            <span className="studio-focus-label">Subject</span>
-            {subjects.length ? (
-              <select
-                className="studio-focus-select"
-                value={subject}
-                onChange={e => setSubject(e.target.value)}
-                aria-label="Subject"
-              >
-                <option value="">Pick a subject…</option>
-                {subjects.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
-              </select>
-            ) : (
-              <input
-                className="studio-focus-select"
-                value={subject}
-                onChange={e => setSubject(e.target.value)}
-                placeholder="e.g. Mathematics"
-                aria-label="Subject"
-              />
-            )}
-            {topic.trim() && <span className="studio-chip studio-chip-soft">Topic: {topic.trim()}</span>}
-            {style !== 'step' && <span className="studio-chip studio-chip-soft">{STYLES.find(x => x.value === style)?.label || STYLES[0].label}</span>}
-            <span className="studio-focus-spacer" />
+          <div className={`studio-shell${historyOpen ? ' with-history' : ''}${panelOpen ? ' with-panel' : ''}`}>
+          {(historyOpen || panelOpen) && (
             <button
               type="button"
-              className={`studio-focus-settings${panelOpen ? ' is-active' : ''}`}
-              onClick={() => setPanelOpen(o => !o)}
-              aria-pressed={panelOpen}
-              title="Topic, explanation style, tools and saved work"
-            >
-              <Icon name="settings" size={14} /> Study settings
-            </button>
-          </div>
-
-          <div className={`studio-shell${historyOpen ? ' with-history' : ''}${panelOpen ? ' with-panel' : ''}`}>
+              className="studio-scrim"
+              aria-label="Close side panel"
+              onClick={() => { setHistoryOpen(false); setPanelOpen(false); }}
+            />
+          )}
           <HistorySidebar
             open={historyOpen}
             conversations={store.conversations}
@@ -439,6 +423,41 @@ export default function AiTutor() {
               busy={busy}
               onFocusRef={composerFocusRef}
               placeholder={subject ? `Ask about ${subject}…` : 'Type your question…'}
+              leading={(
+                <>
+                  <span className="studio-composer-field">
+                    {subjects.length ? (
+                      <select
+                        className="studio-composer-select"
+                        value={subject}
+                        onChange={e => setSubject(e.target.value)}
+                        aria-label="Subject"
+                        title="Subject"
+                      >
+                        <option value="">Pick a subject…</option>
+                        {subjects.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
+                      </select>
+                    ) : (
+                      <input
+                        className="studio-composer-select"
+                        value={subject}
+                        onChange={e => setSubject(e.target.value)}
+                        placeholder="Subject"
+                        aria-label="Subject"
+                        title="Subject"
+                      />
+                    )}
+                  </span>
+                  <ModelSelector compact onChange={setModel} label="Model" />
+                  {connectionBadge}
+                  {style !== 'step' && (
+                    <span className="studio-chip studio-chip-soft">
+                      {STYLES.find(x => x.value === style)?.label || STYLES[0].label}
+                    </span>
+                  )}
+                  {topic.trim() && <span className="studio-chip studio-chip-soft">Topic: {topic.trim()}</span>}
+                </>
+              )}
             />
             <p className="studio-footnote">AI answers are a study aid, not a replacement for your textbooks or teachers. Always check important work with your teacher.</p>
           </main>

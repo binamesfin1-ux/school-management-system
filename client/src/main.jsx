@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import AppLoadingIndicator from './components/AppLoadingIndicator';
+import PullToRefresh from './components/PullToRefresh';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { examShellName, isExamShell } from './utils/examShell';
@@ -19,6 +20,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <AuthProvider>
           <App />
+          <PullToRefresh />
           <AppLoadingIndicator />
         </AuthProvider>
       </ThemeProvider>

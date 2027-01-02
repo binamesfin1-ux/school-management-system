@@ -29,12 +29,12 @@ export default function SiteFooter({ variant = 'app', workspace = '', className 
     <footer className={classes} role="contentinfo">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
-          <Link to="/welcome" className="site-footer-logo" aria-label="EduOS home">
+          <Link to="/welcome" className="site-footer-logo" aria-label="EduOS One home">
             <BrandMark size={18} />
-            <span>EduOS</span>
+            <span>EduOS One</span>
           </Link>
           <span className="site-footer-copy">
-            © {YEAR} EduOS{workspace ? ` · ${workspace}` : ''}
+            © {YEAR} EduOS One{workspace ? ` · ${workspace}` : ''}
           </span>
         </div>
 

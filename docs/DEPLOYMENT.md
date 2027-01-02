@@ -99,7 +99,7 @@ OTP_SECRET=<private random value>
 COOKIE_SECURE=true
 
 # Only for proctored desktop exams: refuse browser exam endpoints and require
-# the shell's HMAC key. Enter the same key in Exam Center --setup.
+# the shell's HMAC key. Enter the same key in EduOS One --setup.
 EXAM_SHELL_REQUIRED=1
 EXAM_SHELL_KEY=<private random value, shared with lab PCs>
 
@@ -176,7 +176,7 @@ tar -czf /backups/uploads-$(date +%F).tar.gz -C /opt/eduos/server uploads
 Keep at least 14 daily copies off-site (encrypted object storage or another
 site). Test a restore before an exam term begins.
 
-### 6. Desktop Exam Center rollout
+### 6. Desktop EduOS One rollout
 
 - Rebuild/reinstall from the signed installer in `desktop/dist`.
 - The shell uses the hosted Vercel client

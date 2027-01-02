@@ -36,7 +36,7 @@ export default function LogoutButton({ className, iconOnly = false, label = 'Sig
         }
       >
         <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
-          You are about to sign out of EduOS. Any unsaved work will be lost.
+          You are about to sign out of EduOS One. Any unsaved work will be lost.
         </p>
       </Modal>
     </>

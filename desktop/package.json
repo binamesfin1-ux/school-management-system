@@ -2,7 +2,7 @@
   "name": "eduos-exam-shell",
   "version": "0.1.0",
   "private": true,
-  "description": "Exam-only desktop shell for EduOS (Windows lab PCs)",
+  "description": "EduOS One desktop shell (Windows lab PCs)",
   "author": "EduProject",
   "license": "ISC",
   "main": "src/main.js",
@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "com.eduproject.examshell",
-    "productName": "Exam Center",
+    "productName": "EduOS One",
     "asar": true,
     "directories": {
       "output": "dist"
@@ -39,7 +39,7 @@
           ]
         }
       ],
-      "artifactName": "ExamCenter-${version}-setup.${ext}"
+      "artifactName": "EduOSOne-${version}-setup.${ext}"
     },
     "nsis": {
       "oneClick": false,

@@ -26,7 +26,7 @@ async function blockStudyAiDuringExam(req, res, next) {
     }).select('examId').lean();
     if (active) {
       return res.status(403).json({
-        error: 'Your exam is still in progress. Open Exam Center and finish the paper before using study tools.',
+        error: 'Your exam is still in progress. Open EduOS One and finish the paper before using study tools.',
         code: 'exam_in_progress',
         examId: active.examId ? String(active.examId) : ''
       });

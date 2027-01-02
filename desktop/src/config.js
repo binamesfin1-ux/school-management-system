@@ -1,4 +1,4 @@
-// Protected Exam Center configuration.
+// Protected EduOS One configuration.
 //
 // Mirrors the parts of Safe Exam Browser's configuration that the desktop shell
 // can actually enforce on a managed lab PC. The policy file is encrypted with a
@@ -218,13 +218,13 @@ function parseEnvelope(raw) {
   try {
     record = typeof raw === 'string' ? JSON.parse(raw) : raw;
   } catch {
-    throw new ConfigError('INVALID_FILE', 'This is not a valid Exam Center configuration file.');
+    throw new ConfigError('INVALID_FILE', 'This is not a valid EduOS One configuration file.');
   }
   if (!record || typeof record !== 'object'
     || record.format !== CONFIG_FORMAT
     || record.version !== CONFIG_VERSION
     || record.cipher !== 'aes-256-gcm') {
-    throw new ConfigError('INVALID_FILE', 'This is not a valid Exam Center configuration file.');
+    throw new ConfigError('INVALID_FILE', 'This is not a valid EduOS One configuration file.');
   }
   const kdf = record.kdf && typeof record.kdf === 'object' ? record.kdf : {};
   if (kdf.name !== 'scrypt') {

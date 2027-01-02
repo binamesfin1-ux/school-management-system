@@ -1,4 +1,4 @@
-# Windows kiosk deployment for Exam Center
+# Windows kiosk deployment for EduOS One
 
 The shell blocks app switching inside its own window, but only Windows can stop
 `Alt+Tab`, the Windows key, Task Manager and a second desktop. This guide turns
@@ -22,7 +22,7 @@ for exams, for example `examcenter`, with **no administrator rights**.
 ```powershell
 # Run in an elevated PowerShell on the lab PC.
 $examUser = 'examcenter'
-$examExe  = 'C:\Program Files\Exam Center\Exam Center.exe'
+$examExe  = 'C:\Program Files\EduOS One\EduOS One.exe'
 
 New-LocalUser -Name $examUser -NoPassword -AccountNeverExpires
 Add-LocalGroupMember -Group 'Users' -Member $examUser
@@ -74,9 +74,9 @@ image's audit mode or through Group Policy / Intune so it survives re-imaging.
 
 ## 3. Put the app in front of the account
 
-1. Install `ExamCenter-<version>-setup.exe` per machine.
+1. Install `EduOSOne-<version>-setup.exe` per machine.
 2. Sign in as the exam account.
-3. Run `"C:\Program Files\Exam Center\Exam Center.exe" --setup`, enter the
+3. Run `"C:\Program Files\EduOS One\EduOS One.exe" --setup`, enter the
    school server address and, if IT provided one, the exam key. If IT provided
    a protected configuration, also run `--config` (or click **Admin
    configuration** on the login screen) to apply/import it and keep the admin
@@ -104,7 +104,7 @@ school's origin; the server checks the HMAC, a five-minute clock window and a
 one-use nonce. A browser without the key gets:
 
 ```json
-{ "error": "This exam can only be taken in the Exam Center app...", "code": "exam_shell_required" }
+{ "error": "This exam can only be taken in the EduOS One app...", "code": "exam_shell_required" }
 ```
 
 The key is stored on the lab PC, so this stops the ordinary bypass, not a
@@ -142,9 +142,9 @@ land on an instance that has not seen its nonce.
 - To remove the policy quickly: `.\kiosk-policy.ps1 -User examcenter -Remove`
   and `.\shell-launcher.ps1 -Remove -User examcenter`.
 - If the app will not start, sign in as the administrator, run
-  `"Exam Center.exe" --setup`, and check `%APPDATA%\eduos-exam-shell\shell-config.json`.
+  `"EduOS One.exe" --setup`, and check `%APPDATA%\eduos-exam-shell\shell-config.json`.
   If the protected configuration is locked or rejected, run
-  `"Exam Center.exe" --config` and enter the admin password; if it is lost, an
+  `"EduOS One.exe" --config` and enter the admin password; if it is lost, an
   OS administrator must delete `%APPDATA%\eduos-exam-shell\exam-center.examconfig`
   and recreate or re-import the configuration.
 - Forced-exit markers live in `%APPDATA%\eduos-exam-shell\active-sitting.json`. The

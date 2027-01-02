@@ -1,4 +1,4 @@
-# Exam Center (desktop shell)
+# EduOS One (desktop shell)
 
 A Windows app for school-managed lab PCs that loads the hosted web app. It is
 **not** a second codebase: outside an exam it is an ordinary web window with the
@@ -202,7 +202,7 @@ loading any exam content.
 Open the configuration window with:
 
 ```powershell
-"Exam Center.exe" --config
+"EduOS One.exe" --config
 ```
 
 or from the GUI: press **Admin configuration** at the bottom of the login
@@ -275,8 +275,8 @@ keyring when available, and is never exposed to the exam page.
 Reconfigure a machine with:
 
 ```powershell
-"Exam Center.exe" --setup    # server address + exam key
-"Exam Center.exe" --config   # protected exam/configuration policy
+"EduOS One.exe" --setup    # server address + exam key
+"EduOS One.exe" --config   # protected exam/configuration policy
 ```
 
 The setup screen checks the API health endpoint before saving, so a typo is
@@ -334,8 +334,8 @@ can reuse all of this. Implement the same object from a Capacitor plugin:
 ```js
 window.examShell = {
   isShell: true,
-  appName: 'Exam Center',             // display name shown by the web app (shellName alias accepted)
-  shellName: 'Exam Center',
+  appName: 'EduOS One',               // display name shown by the web app (shellName alias accepted)
+  shellName: 'EduOS One',
   platform: 'android',
   version: '1.0.0',
   setExamActive(active, meta) {},     // track whether to allow Back/Home; meta identifies the sitting

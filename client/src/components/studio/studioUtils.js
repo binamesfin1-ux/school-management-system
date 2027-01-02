@@ -3,7 +3,7 @@
 
 export const MODES = [
   { value: 'tutor', label: 'AI Tutor', hint: 'Focused, step-by-step tutoring' },
-  { value: 'chat', label: 'AI Chat', hint: 'Broader EduOS assistant' }
+  { value: 'chat', label: 'AI Chat', hint: 'Broader EduOS One assistant' }
 ];
 
 export const TUTOR_MODES = [

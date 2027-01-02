@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-  Run Exam Center as the Windows shell for one lab account (Shell Launcher v2).
+  Run EduOS One as the Windows shell for one lab account (Shell Launcher v2).
 
 .DESCRIPTION
   Shell Launcher is available on Windows Enterprise, Education and IoT
@@ -9,7 +9,7 @@
   Access or kiosk-policy.ps1 instead.
 
 .EXAMPLE
-  .\shell-launcher.ps1 -User examcenter -Executable 'C:\Program Files\Exam Center\Exam Center.exe'
+  .\shell-launcher.ps1 -User examcenter -Executable 'C:\Program Files\EduOS One\EduOS One.exe'
 
 .EXAMPLE
   .\shell-launcher.ps1 -User examcenter -Remove
@@ -19,7 +19,7 @@ param(
   [Parameter(Mandatory = $true)]
   [string]$User,
 
-  [string]$Executable = 'C:\Program Files\Exam Center\Exam Center.exe',
+  [string]$Executable = 'C:\Program Files\EduOS One\EduOS One.exe',
 
   [switch]$Remove
 )
@@ -79,6 +79,6 @@ if ($PSCmdlet.ShouldProcess($User, "Use '$Executable' as the shell")) {
   $result = $shellLauncher.SetEnabled($true)
   if ($result -ne 0) { throw "SetEnabled failed with code $result." }
 
-  Write-Host "Exam Center will be the shell for $User ($sid). Reboot to apply."
+  Write-Host "EduOS One will be the shell for $User ($sid). Reboot to apply."
   Write-Host 'Keep a local administrator account without a custom shell for recovery.'
 }

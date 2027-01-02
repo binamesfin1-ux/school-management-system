@@ -260,7 +260,7 @@ export default function UnifiedLogin() {
           <div className="auth-brand-top">
             <span className="auth-brand-mark"><BrandMark size={28} /></span>
             <span className="auth-brand-id">
-              <strong>EduOS</strong>
+              <strong>EduOS One</strong>
               <span>School platform</span>
             </span>
           </div>

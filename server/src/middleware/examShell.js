@@ -105,12 +105,12 @@ function requireExamShell(req, res, next) {
   if (!deviceId || !timestamp || !nonce || !signature) {
     return reject(
       res,
-      'This exam can only be taken in the Exam Center app. Open it and sign in there.',
+      'This exam can only be taken in the EduOS One app. Open it and sign in there.',
       'exam_shell_required'
     );
   }
   if (!/^[A-Za-z0-9._:-]{4,80}$/.test(deviceId) || !/^[a-f0-9]{16,64}$/.test(nonce)) {
-    return reject(res, 'The exam app request is not valid. Reopen Exam Center.', 'exam_shell_invalid');
+    return reject(res, 'The exam app request is not valid. Reopen EduOS One.', 'exam_shell_invalid');
   }
 
   const at = Number(timestamp);
@@ -121,7 +121,7 @@ function requireExamShell(req, res, next) {
 
   pruneNonces(now);
   if (seenNonces.has(nonce)) {
-    return reject(res, 'This exam app request was already used. Reopen Exam Center.', 'exam_shell_replay');
+    return reject(res, 'This exam app request was already used. Reopen EduOS One.', 'exam_shell_replay');
   }
 
   const path = String(req.originalUrl || req.url || '/').split('?')[0];

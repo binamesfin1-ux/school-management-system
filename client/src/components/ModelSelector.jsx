@@ -19,7 +19,7 @@ function resolveDefault(list, preferred) {
 // user's aiMemory on every change, and every AI feature (chat, tutor, lesson
 // plan, translate, ...) resolves that same preference server-side, so one change
 // here applies to all of BnexusAI.
-export default function ModelSelector({ onChange, label = 'Model' }) {
+export default function ModelSelector({ onChange, label = 'Model', compact = false }) {
   const [models, setModels] = useState([]);
   const [model, setModel] = useState('');
 
@@ -57,9 +57,14 @@ export default function ModelSelector({ onChange, label = 'Model' }) {
   };
 
   return (
-    <div className="bnexus-models" style={{ minWidth: 220 }}>
-      <label className="ai-label">{label}</label>
-      <select value={model || ''} onChange={e => pick(e.target.value)}>
+    <div className={`bnexus-models${compact ? ' bnexus-models-compact' : ''}`} style={compact ? undefined : { minWidth: 220 }}>
+      {!compact && <label className="ai-label">{label}</label>}
+      <select
+        value={model || ''}
+        onChange={e => pick(e.target.value)}
+        aria-label={compact ? label : undefined}
+        title={compact ? `${label}: ${displayModelName(model) || 'BnexusAI'}` : undefined}
+      >
         {models.length === 0 && <option value="">{displayModelName(model) || 'BnexusAI-5.6-beta4'}</option>}
         {models.map(m => <option key={m} value={m}>{displayModelName(m)}</option>)}
       </select>

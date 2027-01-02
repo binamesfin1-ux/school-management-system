@@ -6,10 +6,11 @@ const MAX = 2000;
 
 // Premium message composer: grows with the text, Enter sends and Shift+Enter
 // adds a line, and a mic button (when the browser supports speech) dictates into
-// the same field. The send button becomes Stop while the AI is answering.
+// the same field. `leading` is the composer toolbar row where the page puts its
+// subject/model pickers and connection status, keeping them out of the header.
 export default function Composer({
   value, onChange, onSend, onStop, busy = false, disabled = false,
-  placeholder = 'Ask anything…', onFocusRef
+  placeholder = 'Ask anything…', onFocusRef, leading = null
 }) {
   const taRef = useRef(null);
   const recRef = useRef(null);
@@ -81,21 +82,24 @@ export default function Composer({
           disabled={disabled}
           aria-label="Your question"
         />
-        <div className="studio-composer-tools">
-          {voiceAvailable && (
-            <button
-              type="button"
-              className={`studio-icon-btn${listening ? ' is-listening' : ''}`}
-              onClick={toggleMic}
-              disabled={disabled || busy}
-              title={listening ? 'Stop dictating' : 'Dictate your question'}
-              aria-label={listening ? 'Stop dictating' : 'Dictate your question'}
-            >
-              <Icon name="mic" size={17} />
-            </button>
-          )}
-          <span className="studio-composer-count">{value.length}/{MAX}</span>
-          <AiSendButton busy={busy} disabled={disabled || overLimit || !value.trim()} onSend={submit} onStop={onStop} />
+        <div className="studio-composer-bar">
+          <div className="studio-composer-leading">{leading}</div>
+          <div className="studio-composer-tools">
+            {voiceAvailable && (
+              <button
+                type="button"
+                className={`studio-icon-btn${listening ? ' is-listening' : ''}`}
+                onClick={toggleMic}
+                disabled={disabled || busy}
+                title={listening ? 'Stop dictating' : 'Dictate your question'}
+                aria-label={listening ? 'Stop dictating' : 'Dictate your question'}
+              >
+                <Icon name="mic" size={17} />
+              </button>
+            )}
+            <span className="studio-composer-count">{value.length}/{MAX}</span>
+            <AiSendButton busy={busy} disabled={disabled || overLimit || !value.trim()} onSend={submit} onStop={onStop} />
+          </div>
         </div>
       </div>
       <div className="studio-composer-hint">

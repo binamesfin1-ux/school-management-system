@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import api, { authHeaders } from '../api';
 import AiSendButton from './AiSendButton';
+import ModelSelector from './ModelSelector';
 import useVoiceSession from './useVoiceSession';
 import BnexusVoiceOverlay from './BnexusVoice';
 import Markdown from './studio/Markdown';
@@ -106,7 +107,10 @@ function persistConversations(keyPrefix, conversations, current) {
 //
 // Which Ollama model to use is decided by the page around this component: pass
 // `model` (the ModelSelector handles loading favourites and persisting changes).
-export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', embedded = false }) {
+export default function BnexusChat({
+  keyPrefix, userType = 'admin', model = '', embedded = false,
+  onModelChange, statusNode = null
+}) {
   const [messages, setMessages] = useState(() => {
     const s = loadConversations(keyPrefix);
     const c = s.conversations.find(x => x.id === s.current);
@@ -135,9 +139,10 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
   // send button can become a red stop button and cancel it.
   const activeRef = useRef(null);
   const isBusy = typing || !!streaming;
-  const [collapsed, setCollapsed] = useState(() => {
-    try { return localStorage.getItem(`bnexus_sidebar_${keyPrefix}`) === '1'; } catch { return false; }
-  });
+  // History and memory now live in a slide-over drawer, so the chat box gets
+  // the whole page and only the message list scrolls.
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
 
   // ---- Voice mode ----------------------------------------------------------
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -283,6 +288,7 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
     setConvId(id);
     setMessages(conv.messages);
     setScrollSignal(n => n + 1);
+    setSidebarOpen(false);
     stopSteps();
     setSteps(null);
   };
@@ -581,14 +587,7 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
     const conv = { id: `c${Date.now()}`, title: '', messages: [] };
     applyConversations([conv, ...conversations], conv.id);
     setMessages([]);
-  };
-
-  const toggleSidebar = () => {
-    setCollapsed(c => {
-      const next = !c;
-      try { localStorage.setItem(`bnexus_sidebar_${keyPrefix}`, next ? '1' : '0'); } catch {}
-      return next;
-    });
+    setSidebarOpen(false);
   };
 
   const saveMemory = async () => {
@@ -612,38 +611,67 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
 
   return (
     <div className={embedded ? 'bnexus-container bnexus-embedded' : 'bnexus-container'}>
-      <aside className={collapsed ? 'bnexus-sidebar bnexus-sidebar-collapsed' : 'bnexus-sidebar'}>
-        {collapsed ? (
-          <button className="bnexus-toggle" title="Show sidebar" onClick={toggleSidebar}>≡</button>
-        ) : (
-          <>
-            <div className="bnexus-sidebar-head">
-              <div className="bnexus-logo">
-                <span className="bnexus-n">N</span>
-                <span className="bnexus-name">BNEXUSAI</span>
-              </div>
-              <button className="bnexus-toggle" title="Hide sidebar" onClick={toggleSidebar}>«</button>
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="bnexus-scrim"
+          aria-label="Close chat history"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      <aside className={`bnexus-sidebar${sidebarOpen ? ' is-open' : ''}`} aria-label="Chat history">
+        <div className="bnexus-sidebar-head">
+          <div className="bnexus-logo">
+            <span className="bnexus-n">N</span>
+            <span className="bnexus-name">BNEXUSAI</span>
+          </div>
+          <button className="bnexus-toggle" title="Close history" onClick={() => setSidebarOpen(false)}>«</button>
+        </div>
+        <button className="btn btn-new" onClick={newConversation}>+ New Conversation</button>
+        <button className="btn btn-ghost" onClick={() => { setShowMemory(true); setSidebarOpen(false); }}>Memory & Personalization</button>
+        <div className="bnexus-history">
+          <h4>History</h4>
+          {conversations.length === 0 && <p className="text-muted" style={{ fontSize: 13 }}>No conversations yet.</p>}
+          {conversations.map((c) => (
+            <div
+              className={c.id === convId ? 'hist-item hist-item-active' : 'hist-item'}
+              key={c.id}
+              onClick={() => openConversation(c.id)}
+            >
+              {c.title || String((c.messages.find(m => m.role === 'user') || {}).content || '').slice(0, 40) || 'Conversation'}
             </div>
-            <button className="btn btn-new" onClick={newConversation}>+ New Conversation</button>
-            <button className="btn btn-ghost" onClick={() => setShowMemory(v => !v)}>Memory & Personalization</button>
-            <div className="bnexus-history">
-              <h4>History</h4>
-              {conversations.length === 0 && <p className="text-muted" style={{ fontSize: 13 }}>No conversations yet.</p>}
-              {conversations.map((c) => (
-                <div
-                  className={c.id === convId ? 'hist-item hist-item-active' : 'hist-item'}
-                  key={c.id}
-                  onClick={() => openConversation(c.id)}
-                >
-                  {c.title || String((c.messages.find(m => m.role === 'user') || {}).content || '').slice(0, 40) || 'Conversation'}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
+          ))}
+        </div>
       </aside>
 
       <main className="bnexus-main">
+        <div className="bnexus-topbar">
+          <button
+            type="button"
+            className="bnexus-toggle"
+            title="Chat history and new conversation"
+            aria-label="Open chat history"
+            onClick={() => setSidebarOpen(o => !o)}
+          >
+            ☰
+          </button>
+          <div className="bnexus-topbar-brand">
+            <span className="bnexus-n bnexus-n-sm">N</span>
+            <span className="bnexus-name">BNEXUSAI</span>
+          </div>
+          <span className="bnexus-topbar-thread">
+            {currentConv?.title || String((messages.find(m => m.role === 'user') || {}).content || '').slice(0, 48) || 'New conversation'}
+          </span>
+          <button
+            type="button"
+            className="bnexus-topbar-new"
+            onClick={newConversation}
+            disabled={isBusy}
+            title="New conversation"
+          >
+            + New
+          </button>
+        </div>
         <div className="bnexus-chat" ref={chatRef}>
           {messages.length === 0 && (
             <div className="bnexus-empty text-center">
@@ -651,8 +679,8 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
               <h3>How can I help you?</h3>
               <p className="text-muted">
                 {userType === 'student'
-                  ? 'I run on this school\'s real data. Ask about your marks and what to study, get homework help, or ask how anything in EduOS works.'
-                  : 'I hold the whole school in view. Ask about marks, exams and performance, get insights, or ask how anything in EduOS works.'}
+                  ? 'I run on this school\'s real data. Ask about your marks and what to study, get homework help, or ask how anything in EduOS One works.'
+                  : 'I hold the whole school in view. Ask about marks, exams and performance, get insights, or ask how anything in EduOS One works.'}
               </p>
               {insights.length > 0 && (
                 <div className="bnexus-insights">
@@ -699,7 +727,7 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
           )}
         </div>
         {actionChips.length > 0 && (
-          <div className="bnexus-suggestions" role="group" aria-label="Suggested prompts">
+          <div className={`bnexus-suggestions${suggestionsOpen ? ' is-open' : ''}`} role="group" aria-label="Suggested prompts">
             {actionChips.map((a, i) => {
               const label = toDisplayText(a && a.label);
               const prompt = toDisplayText(a && (a.prompt || a.hint)) || label;
@@ -709,7 +737,7 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
                   type="button"
                   className="btn btn-ghost btn-sm"
                   title={prompt}
-                  onClick={() => setInput(prompt)}
+                  onClick={() => { setInput(prompt); setSuggestionsOpen(false); }}
                 >
                   {label}
                 </button>
@@ -717,30 +745,47 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
             })}
           </div>
         )}
-        <div className="bnexus-input">
-          {!voiceOpen && (
-            <button
-              className="bnexus-mic-btn"
-              type="button"
-              onClick={openVoice}
-              aria-label="Talk to BnexusAI (voice mode)"
-              title="Talk to BnexusAI"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="9" y="2" width="6" height="12" rx="3" />
-                <path d="M5 10v1a7 7 0 0 0 14 0v-1" />
-                <path d="M12 18v4" />
-                <path d="M8 22h8" />
-              </svg>
-            </button>
-          )}
-          <input
-            placeholder="Ask BnexusAI anything..."
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') send(); }}
-          />
-          <AiSendButton busy={isBusy} onSend={send} onStop={stop} />
+        <div className="bnexus-composer">
+          <div className="bnexus-input">
+            {!voiceOpen && (
+              <button
+                className="bnexus-mic-btn"
+                type="button"
+                onClick={openVoice}
+                aria-label="Talk to BnexusAI (voice mode)"
+                title="Talk to BnexusAI"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="2" width="6" height="12" rx="3" />
+                  <path d="M5 10v1a7 7 0 0 0 14 0v-1" />
+                  <path d="M12 18v4" />
+                  <path d="M8 22h8" />
+                </svg>
+              </button>
+            )}
+            <input
+              placeholder="Ask BnexusAI anything..."
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') send(); }}
+            />
+            <AiSendButton busy={isBusy} onSend={send} onStop={stop} />
+          </div>
+          <div className="bnexus-composer-meta">
+            {onModelChange && <ModelSelector compact onChange={onModelChange} label="Model" />}
+            {actionChips.length > 0 && (
+              <button
+                type="button"
+                className={`bnexus-meta-btn${suggestionsOpen ? ' is-active' : ''}`}
+                onClick={() => setSuggestionsOpen(o => !o)}
+                aria-expanded={suggestionsOpen}
+              >
+                Prompts
+              </button>
+            )}
+            <button type="button" className="bnexus-meta-btn" onClick={() => setShowMemory(true)}>Memory</button>
+            {statusNode}
+          </div>
         </div>
       </main>
 
@@ -876,7 +921,7 @@ export default function BnexusChat({ keyPrefix, userType = 'admin', model = '', 
 const GENERIC_STEPS = [
   'Understanding your question',
   'Thinking through the answer',
-  'Checking EduOS data',
+  'Checking EduOS One data',
   'Writing the answer'
 ];
 
@@ -930,7 +975,7 @@ function fallbackActions(userType) {
   return userType === 'student'
     ? [
         { label: 'My marks & advice', hint: 'What are my marks and which subject should I focus on?' },
-        { label: 'How to use EduOS', hint: 'How do I use the Study Planner and Practice Quiz?' },
+        { label: 'How to use EduOS One', hint: 'How do I use the Study Planner and Practice Quiz?' },
         { label: 'Homework help', hint: 'Help me understand today\'s lesson on (topic)' }
       ]
     : [
