@@ -98,7 +98,7 @@ export default function ExamSession() {
     if (!sid) return;
     const sent = sendWS('exam_event', { sessionId: sid, event: type, ...extra });
     if (!sent) {
-      api.post('/exams/proctor/events', { sessionId: sid, events: [{ type, ...extra }] }).catch(() => {});
+      api.post('/exams/proctor/events', { sessionId: sid, events: [{ type, ...extra }] }, { silent: true }).catch(() => {});
     }
   }, [sendWS]);
 
@@ -113,7 +113,7 @@ export default function ExamSession() {
       sessionId: sid,
       elapsedSeconds: syncCounterRef.current,
       answers: answersRef.current
-    }).catch(() => {});
+    }, { silent: true }).catch(() => {});
   }, []);
 
   // The single submit path, declared before anything that can trigger it and
@@ -324,7 +324,7 @@ export default function ExamSession() {
           sessionId: sid,
           elapsedSeconds: syncCounterRef.current,
           answers: answersRef.current
-        }).then(() => {
+        }, { silent: true }).then(() => {
           setSyncStatus('synced');
         }).catch(() => {
           setSyncStatus('error');
@@ -347,7 +347,7 @@ export default function ExamSession() {
       const sid = sessionDataRef.current?.session?._id;
       if (sid && !extensionPingedRef.current) {
         extensionPingedRef.current = true;
-        api.post('/exams/proctor/extension-ping', { sessionId: sid, version }).catch(() => {
+        api.post('/exams/proctor/extension-ping', { sessionId: sid, version }, { silent: true }).catch(() => {
           extensionPingedRef.current = false;
         });
       }

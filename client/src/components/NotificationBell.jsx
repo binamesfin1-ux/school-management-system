@@ -17,7 +17,7 @@ export default function NotificationBell({ isAdmin, isParent, to, className = ''
     const endpoint = isAdmin ? '/notifications/admin' : isParent ? '/notifications/parent' : '/notifications';
     const fetchCount = async () => {
       try {
-        const res = await api.get(`${endpoint}?limit=50`);
+        const res = await api.get(`${endpoint}?limit=50`, { silent: true });
         setCount(res.data.unreadCount ?? 0);
       } catch { /* ignore */ }
     };

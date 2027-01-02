@@ -6,6 +6,39 @@ afterEach(() => {
   vi.resetModules();
 });
 
+describe('native shell app name bridge', () => {
+  it('uses the app name supplied by the desktop program or APK bridge', async () => {
+    window.examShell = {
+      isShell: true,
+      appName: '  Exam   Center Pro ',
+      shellName: 'Ignored alias',
+      platform: 'android',
+      version: '1.0.0'
+    };
+
+    const { examShellName } = await import('./examShell');
+    expect(examShellName).toBe('Exam Center Pro');
+  });
+
+  it('reads the shellName alias, sanitises odd values and falls back for older shells', async () => {
+    window.examShell = {
+      isShell: true,
+      shellName: 'Lab Exam App',
+      platform: 'win32',
+      version: '0.1.0'
+    };
+    expect((await import('./examShell')).examShellName).toBe('Lab Exam App');
+
+    vi.resetModules();
+    window.examShell = { isShell: true, appName: '   ', platform: 'win32', version: '0.1.0' };
+    expect((await import('./examShell')).examShellName).toBe('Exam Center');
+
+    vi.resetModules();
+    delete window.examShell;
+    expect((await import('./examShell')).examShellName).toBe('EduOS');
+  });
+});
+
 describe('desktop shell admin configuration bridge', () => {
   it('lets the login screen open the protected configuration window', async () => {
     const openConfig = vi.fn();

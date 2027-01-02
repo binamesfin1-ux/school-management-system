@@ -120,7 +120,7 @@ export default function ExamQuestions() {
     let timer;
     const check = async () => {
       try {
-        const res = await api.get(`/exams/${examId}/generation-status`);
+        const res = await api.get(`/exams/${examId}/generation-status`, { silent: true });
         if (cancelled) return;
         const g = res.data.aiGenerating || {};
         const wasGenerating = generatingRef.current;

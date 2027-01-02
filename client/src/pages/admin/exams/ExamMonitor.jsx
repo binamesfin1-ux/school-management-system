@@ -271,7 +271,7 @@ export default function ExamMonitor({
   const fetchLive = useCallback(async () => {
     if (!examId) return;
     try {
-      const res = await api.get(`/admin/exams/${examId}/live`);
+      const res = await api.get(`/admin/exams/${examId}/live`, { silent: true });
       setExam(res.data.exam || null);
       setBoard(Array.isArray(res.data.board) ? res.data.board : []);
       const c = res.data.counts || {};

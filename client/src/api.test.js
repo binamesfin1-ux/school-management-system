@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import api, { apiRequestUrl, assetUrl, authHeaders } from './api';
+import { getAppLoadingCount, resetAppLoading } from './utils/appLoading';
 
 function header(config, name) {
   return typeof config.headers.get === 'function'
@@ -28,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   window.localStorage.clear();
   window.history.replaceState({}, '', '/');
+  resetAppLoading();
 });
 
 describe('private API resource URLs', () => {
@@ -40,6 +42,38 @@ describe('private API resource URLs', () => {
   it('leaves public asset paths and absolute URLs untouched', () => {
     expect(assetUrl('/uploads/absence/card.jpg')).toBe('/uploads/absence/card.jpg');
     expect(apiRequestUrl('http://cdn.example.test/evidence.jpg')).toBe('http://cdn.example.test/evidence.jpg');
+  });
+});
+
+describe('API foreground loading tracking', () => {
+  it('marks normal requests busy while in flight and clears on success or failure', async () => {
+    let duringRequest = null;
+    await api.get('/auth/me', {
+      adapter: (config) => {
+        duringRequest = getAppLoadingCount();
+        return Promise.resolve({ data: {}, status: 200, statusText: 'OK', headers: {}, config });
+      }
+    });
+    expect(duringRequest).toBe(1);
+    expect(getAppLoadingCount()).toBe(0);
+
+    await expect(api.get('/broken', {
+      adapter: (config) => Promise.reject(Object.assign(new Error('failed'), { config }))
+    })).rejects.toThrow('failed');
+    expect(getAppLoadingCount()).toBe(0);
+  });
+
+  it('does not flash the indicator for silent background polling', async () => {
+    let duringRequest = null;
+    await api.get('/notifications?limit=50', {
+      silent: true,
+      adapter: (config) => {
+        duringRequest = getAppLoadingCount();
+        return Promise.resolve({ data: {}, status: 200, statusText: 'OK', headers: {}, config });
+      }
+    });
+    expect(duringRequest).toBe(0);
+    expect(getAppLoadingCount()).toBe(0);
   });
 });
 

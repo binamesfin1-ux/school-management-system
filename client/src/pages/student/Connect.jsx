@@ -217,9 +217,9 @@ function ConnectContent({ portal = 'student' }) {
   const roomAvatar = (r) => (r?.type === 'direct' ? r.other?.avatar : r?.avatar);
 
   // ------------------------------------------------------------- data loading
-  const fetchRooms = useCallback(async () => {
+  const fetchRooms = useCallback(async (silent = false) => {
     try {
-      const res = await api.get('/chat/rooms');
+      const res = await api.get('/chat/rooms', silent ? { silent: true } : undefined);
       setRooms(res.data.rooms || []);
       if (res.data.policy) setPolicy(res.data.policy);
       setRestriction(res.data.restriction || null);
@@ -227,7 +227,7 @@ function ConnectContent({ portal = 'student' }) {
     } catch (err) {
       // Keep the last known room list, but tell the student the refresh failed
       // instead of silently pretending the conversation is current.
-      setRoomsError(err?.response?.data?.error || 'Could not refresh conversations.');
+      if (!silent) setRoomsError(err?.response?.data?.error || 'Could not refresh conversations.');
     } finally {
       setLoadingRooms(false);
     }
@@ -244,10 +244,10 @@ function ConnectContent({ portal = 'student' }) {
     }
   }, []);
 
-  const fetchMessages = useCallback(async (room) => {
-    setLoadingMessages(true);
+  const fetchMessages = useCallback(async (room, silent = false) => {
+    if (!silent) setLoadingMessages(true);
     try {
-      const res = await api.get(`/chat/messages?roomId=${room._id}`);
+      const res = await api.get(`/chat/messages?roomId=${room._id}`, silent ? { silent: true } : undefined);
       const list = res.data.messages || [];
       setMessages(list);
       // "New messages" divider sits where reading began.
@@ -256,7 +256,7 @@ function ConnectContent({ portal = 'student' }) {
     } catch {
       setMessages([]);
     }
-    setLoadingMessages(false);
+    if (!silent) setLoadingMessages(false);
   }, []);
 
   const fetchRoomInfo = useCallback(async (roomId) => {
@@ -330,8 +330,8 @@ function ConnectContent({ portal = 'student' }) {
     if (pollRef.current) return;
     pollRef.current = setInterval(() => {
       const room = activeRoomRef.current;
-      if (room) fetchMessages(room);
-      fetchRooms();
+      if (room) fetchMessages(room, true);
+      fetchRooms(true);
     }, 4000);
   }, [fetchMessages, fetchRooms]);
 

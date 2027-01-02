@@ -4,11 +4,15 @@
 // Capacitor; it only sees this shape. Keep the contract stable: the Android
 // shell will expose the same window.examShell object from a Capacitor plugin.
 //
-//   { isShell, platform, version,
+//   { isShell, appName, shellName, platform, version,
 //     setExamActive(active, meta), markAlive(),
 //     onLifecycle(handler), onFlushRequest(handler), onCameraWarning(handler),
 //     onViolation(handler), pendingExitReport(), clearExitReport(reportId), retry(),
 //     openConfig(), checkCamera(meta) }
+//
+// `appName` (alias `shellName`) is the native app's display name. The Android
+// wrapper should expose the same fields (for example "Exam Center") so the web
+// app can show the right identity on both platforms.
 
 const { contextBridge, ipcRenderer } = require('electron');
 
@@ -16,6 +20,19 @@ function readArgument(prefix) {
   const hit = process.argv.find((arg) => arg.startsWith(prefix));
   return hit ? hit.slice(prefix.length) : '';
 }
+
+function readAppName() {
+  const raw = readArgument('--exam-shell-name=');
+  if (!raw) return 'Exam Center';
+  try {
+    const decoded = decodeURIComponent(raw).trim().replace(/\s+/g, ' ');
+    return decoded ? decoded.slice(0, 80) : 'Exam Center';
+  } catch {
+    return 'Exam Center';
+  }
+}
+
+const appName = readAppName();
 
 // After a power cut or hard kill the shell reopens the sitting with the httpOnly
 // cookie already restored. The web app also keeps the same JWT in localStorage
@@ -58,6 +75,8 @@ function subscribe(channel, handler) {
 
 contextBridge.exposeInMainWorld('examShell', {
   isShell: true,
+  appName,
+  shellName: appName,
   platform: process.platform,
   version: readArgument('--exam-shell-version=') || '0.0.0',
 

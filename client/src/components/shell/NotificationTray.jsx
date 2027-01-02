@@ -41,7 +41,7 @@ export default function NotificationTray({ endpoint = '/notifications', markEndp
 
   const loadCount = useCallback(async () => {
     try {
-      const res = await api.get(`${endpoint}?limit=50`);
+      const res = await api.get(`${endpoint}?limit=50`, { silent: true });
       setCount(res.data.unreadCount ?? 0);
     } catch { /* the badge simply stays where it was */ }
   }, [endpoint]);

@@ -7,9 +7,20 @@
 
 const bridge = typeof window !== 'undefined' ? window.examShell : null;
 
+function cleanShellName(value) {
+  if (typeof value !== 'string') return '';
+  const name = value.trim().replace(/\s+/g, ' ');
+  return name ? name.slice(0, 80) : '';
+}
+
 export const isExamShell = !!(bridge && bridge.isShell === true);
 export const examShellPlatform = bridge?.platform || '';
 export const examShellVersion = bridge?.version || '';
+// The native program/APK supplies its own display name through the bridge.
+// Older shell builds and normal browsers fall back to the product name.
+export const examShellName = isExamShell
+  ? cleanShellName(bridge?.appName) || cleanShellName(bridge?.shellName) || 'Exam Center'
+  : 'EduOS';
 export const canOpenExamShellConfig = typeof bridge?.openConfig === 'function';
 export const canCheckExamShellCamera = typeof bridge?.checkCamera === 'function';
 

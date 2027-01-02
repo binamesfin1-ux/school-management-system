@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { activeExamRedirect, getActiveExamPath, onActiveExamChange } from './utils/examShell';
+import { trackAppLoading } from './utils/appLoading';
 
 import Welcome from './pages/Welcome';
 import Developer from './pages/Developer';
@@ -166,6 +167,8 @@ function RoleRoute({ children, roles }) {
 // Portal pages are loaded on demand: each portal's bundle is only fetched once
 // someone actually signs in to it. This keeps the initial download small.
 function RouteFallback() {
+  // Lazy route chunks report to the same corner indicator as API work.
+  useEffect(() => trackAppLoading(), []);
   return (
     <div style={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}>
       <div className="spinner" aria-label="Loading" />

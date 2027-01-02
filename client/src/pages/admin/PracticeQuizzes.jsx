@@ -209,7 +209,7 @@ export default function PracticeQuizzes() {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
       try {
-        const res = await api.get(`/admin/practice-quizzes/${id}`);
+        const res = await api.get(`/admin/practice-quizzes/${id}`, { silent: true });
         const quiz = res.data.quiz;
         if (quiz.aiGenerating?.generating) return;
         clearInterval(pollRef.current);

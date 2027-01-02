@@ -388,7 +388,7 @@ function QuizRunner({ subject, topic, difficulty, count, model, setBusy, onSaved
   useEffect(() => () => clearInterval(timer.current), []);
 
   const poll = (id, tries = 0) => {
-    api.get(`/quiz/${id}`).then(res => {
+    api.get(`/quiz/${id}`, { silent: true }).then(res => {
       const q = res.data.quiz;
       if (q.status === 'ready' || q.status === 'completed') { setQuiz(q); setPhase('take'); setBusy(false); }
       else if (q.status === 'failed') { setError(q.error || 'The quiz could not be generated.'); setPhase('idle'); setBusy(false); }

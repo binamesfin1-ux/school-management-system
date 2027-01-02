@@ -32,7 +32,7 @@ const {
   buildSignedHeaders, normalizeExamKey, isValidExamKey, normalizeDeviceId, newDeviceId
 } = require('./shellAuth');
 const {
-  DEFAULT_SERVER_URL, EXAM_SESSION_PATH, normalizeServerUrl, originOf, isSameOrigin,
+  DEFAULT_SERVER_URL, EXAM_SESSION_PATH, SHELL_NAME, normalizeServerUrl, originOf, isSameOrigin,
   apiOriginFor, buildStartUrl, buildExamResumeUrl, buildProbeUrl
 } = require('./policy');
 const {
@@ -1234,7 +1234,7 @@ function createMainWindow(serverUrl) {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#0f172a',
-    title: 'Exam Center',
+    title: SHELL_NAME,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       partition: PARTITION,
@@ -1251,12 +1251,19 @@ function createMainWindow(serverUrl) {
       navigateOnDragDrop: false,
       additionalArguments: [
         `--exam-shell-version=${app.getVersion()}`,
+        `--exam-shell-name=${encodeURIComponent(SHELL_NAME)}`,
         ...(resumeSitting ? ['--exam-shell-resume-auth=1'] : [])
       ]
     }
   });
 
   mainWindow.removeMenu();
+  // The hosted page title is "EduOS"; the shell keeps its own app identity in
+  // the window, taskbar and task switcher.
+  mainWindow.on('page-title-updated', (event) => {
+    event.preventDefault();
+    mainWindow.setTitle(SHELL_NAME);
+  });
   // Content protection turns on only while a paper is open, in
   // setExamLockdown(), so the app is an ordinary web window before/after exams.
   mainWindow.setContentProtection(false);

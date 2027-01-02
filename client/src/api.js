@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { beginAppLoading, endAppLoading } from './utils/appLoading';
 
 // Where the API gateway lives — configure it once in an env file, never in code.
 //
@@ -79,12 +80,29 @@ api.interceptors.request.use((config) => {
   const scope = workspaceScope();
   if (scope) config.headers['X-Workspace'] = scope;
   else if (config.headers) delete config.headers['X-Workspace'];
+
+  // Foreground requests feed the corner loading indicator. Background timers
+  // pass `{ silent: true }` so they never make it flash.
+  if (config.silent !== true) {
+    config.__appLoading = true;
+    beginAppLoading();
+  }
   return config;
 });
 
+function finishLoading(config) {
+  if (!config || config.__appLoading !== true) return;
+  config.__appLoading = false;
+  endAppLoading();
+}
+
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    finishLoading(res.config);
+    return res;
+  },
   (err) => {
+    finishLoading(err?.config);
     if (err.response && err.response.status === 401) {
       // optionally redirect later
     }

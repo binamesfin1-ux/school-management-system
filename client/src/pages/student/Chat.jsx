@@ -123,24 +123,24 @@ function ChatContent() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  const fetchRooms = async () => {
+  const fetchRooms = async (silent = false) => {
     try {
-      const res = await api.get('/chat/rooms');
+      const res = await api.get('/chat/rooms', silent ? { silent: true } : undefined);
       setRooms(res.data.rooms || []);
       if (res.data.policy) setPolicy(res.data.policy);
     } catch  {}
     setLoadingRooms(false);
   };
 
-  const fetchMessages = async (roomId) => {
-    setLoadingMessages(true);
+  const fetchMessages = async (roomId, silent = false) => {
+    if (!silent) setLoadingMessages(true);
     try {
-      const res = await api.get(`/chat/messages?roomId=${roomId}`);
+      const res = await api.get(`/chat/messages?roomId=${roomId}`, silent ? { silent: true } : undefined);
       setMessages(res.data.messages || []);
     } catch  {
       setMessages([]);
     }
-    setLoadingMessages(false);
+    if (!silent) setLoadingMessages(false);
   };
 
   useEffect(() => {
@@ -226,8 +226,8 @@ const startPolling = () => {
       // open conversation -- which is why a dropped socket looked identical to a
       // working one.
       const room = activeRoomRef.current;
-      if (room) fetchMessages(room._id);
-      fetchRooms();
+      if (room) fetchMessages(room._id, true);
+      fetchRooms(true);
     }, 3000);
   };
 

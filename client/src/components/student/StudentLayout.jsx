@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import AppShell from '../shell/AppShell';
 import CallSystem from '../CallSystem';
 import ShellExitReporter from '../shell/ShellExitReporter';
-import { isExamShell } from '../../utils/examShell';
+import { examShellName, isExamShell } from '../../utils/examShell';
 
 const groups = [
   {
@@ -60,7 +60,7 @@ export default function StudentLayout() {
 
   return (
     <AppShell
-      workspace={isExamShell ? 'Exam Center' : 'Student portal'}
+      workspace={isExamShell ? examShellName : 'Student portal'}
       groups={groups}
       logo={session.school_logo}
       footer={!isExamShell}

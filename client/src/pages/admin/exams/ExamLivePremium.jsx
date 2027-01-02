@@ -70,7 +70,7 @@ export default function ExamLivePremium() {
   }, []);
 
   const fetchLive = useCallback(() => {
-    api.get(`/admin/exams/${examId}/live`)
+    api.get(`/admin/exams/${examId}/live`, { silent: true })
       .then(res => {
         examLoaded.current = true;
         setExam(res.data.exam);

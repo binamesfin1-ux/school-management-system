@@ -88,27 +88,27 @@ export default function StaffChat() {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  const fetchRooms = useCallback(async () => {
+  const fetchRooms = useCallback(async (silent = false) => {
     try {
-      const res = await api.get('/chat/rooms');
+      const res = await api.get('/chat/rooms', silent ? { silent: true } : undefined);
       setRooms(res.data.rooms || []);
       if (res.data.policy) setPolicy(res.data.policy);
       setError('');
     } catch  {
-      setError('Could not load your conversations.');
+      if (!silent) setError('Could not load your conversations.');
     }
     setLoadingRooms(false);
   }, []);
 
-  const fetchMessages = useCallback(async (roomId) => {
-    setLoadingMessages(true);
+  const fetchMessages = useCallback(async (roomId, silent = false) => {
+    if (!silent) setLoadingMessages(true);
     try {
-      const res = await api.get(`/chat/messages?roomId=${roomId}`);
+      const res = await api.get(`/chat/messages?roomId=${roomId}`, silent ? { silent: true } : undefined);
       setMessages(res.data.messages || []);
     } catch  {
       setMessages([]);
     }
-    setLoadingMessages(false);
+    if (!silent) setLoadingMessages(false);
   }, []);
 
   useEffect(() => { fetchRooms(); }, [fetchRooms]);
@@ -117,12 +117,12 @@ export default function StaffChat() {
   const startPolling = useCallback(() => {
     if (pollRef.current) return;
     pollRef.current = setInterval(() => {
-      fetchRooms();
+      fetchRooms(true);
       // Ref rather than a setActiveRoom updater: fetchMessages sets state, and
       // doing that inside another component's updater is impure (StrictMode can
       // run it twice).
       const room = activeRoomRef.current;
-      if (room) fetchMessages(room._id);
+      if (room) fetchMessages(room._id, true);
     }, 4000);
   }, [fetchRooms, fetchMessages]);
 

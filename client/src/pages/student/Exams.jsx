@@ -45,7 +45,7 @@ export default function Exams() {
   // into a Start button. The same tick keeps every countdown honest.
   useEffect(() => {
     let alive = true;
-    const loadAvailable = () => api.get('/exams/available')
+    const loadAvailable = (silent = false) => api.get('/exams/available', silent ? { silent: true } : undefined)
       .then((res) => { if (alive) { setData(res.data); setError(''); } })
       .catch((err) => { if (alive) setError(messageFrom(err, 'Your exams could not be refreshed.')); });
 
@@ -54,7 +54,7 @@ export default function Exams() {
 
     const id = setInterval(() => {
       setNow(Date.now());
-      loadAvailable();
+      loadAvailable(true);
     }, 30000);
     return () => { alive = false; clearInterval(id); };
   }, [reloadKey]);

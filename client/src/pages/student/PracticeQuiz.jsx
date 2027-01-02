@@ -186,7 +186,7 @@ export default function PracticeQuiz() {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
       try {
-        const res = await api.get(`/quiz/${generating._id}`);
+        const res = await api.get(`/quiz/${generating._id}`, { silent: true });
         if (cancelled) return;
         let quiz = res.data.quiz;
         if (quiz.status === 'generating') return;

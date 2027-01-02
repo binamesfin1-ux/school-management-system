@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {
   START_PATH,
   EXAM_SESSION_PATH,
+  SHELL_NAME,
   DEFAULT_SERVER_URL,
   DEFAULT_API_URL,
   normalizeServerUrl,
@@ -59,6 +60,7 @@ describe('same-origin navigation', () => {
 describe('entry points', () => {
   test('the shell starts on the login page and probes the health endpoint', () => {
     assert.equal(START_PATH, '/login');
+    assert.equal(SHELL_NAME, 'Exam Center');
     assert.equal(buildStartUrl('https://exams.school.edu.et/'), 'https://exams.school.edu.et/login');
     assert.equal(buildProbeUrl('https://exams.school.edu.et'), 'https://exams.school.edu.et/api/health');
     assert.equal(buildStartUrl('nonsense'), '');

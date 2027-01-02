@@ -94,18 +94,18 @@ export default function AcademicPlanner() {
     setTasksLoading(false);
   }, [notify]);
 
-  const loadPlans = useCallback(async () => {
-    setPlansLoading(true);
+  const loadPlans = useCallback(async (silent = false) => {
+    if (!silent) setPlansLoading(true);
     try {
-      const res = await api.get('/planner/plans');
+      const res = await api.get('/planner/plans', silent ? { silent: true } : undefined);
       const list = res.data.plans || [];
       setPlans(list);
       setActivePlanId(prev => {
         if (prev && list.some(p => p._id === prev)) return prev;
         return list[0]?._id || null;
       });
-    } catch { notify('Could not load your study plans.', 'error'); }
-    setPlansLoading(false);
+    } catch { if (!silent) notify('Could not load your study plans.', 'error'); }
+    if (!silent) setPlansLoading(false);
   }, [notify]);
 
   const loadProgress = useCallback(async () => {
@@ -151,7 +151,7 @@ export default function AcademicPlanner() {
     const pending = plans.some(p => p.status === 'generating');
     if (!pending) { if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; } return undefined; }
     if (pollRef.current) return undefined;
-    pollRef.current = setInterval(() => { loadPlans(); }, 2500);
+    pollRef.current = setInterval(() => { loadPlans(true); }, 2500);
     return () => { if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; } };
   }, [plans, loadPlans]);
 

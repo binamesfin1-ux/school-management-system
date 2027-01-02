@@ -334,6 +334,8 @@ can reuse all of this. Implement the same object from a Capacitor plugin:
 ```js
 window.examShell = {
   isShell: true,
+  appName: 'Exam Center',             // display name shown by the web app (shellName alias accepted)
+  shellName: 'Exam Center',
   platform: 'android',
   version: '1.0.0',
   setExamActive(active, meta) {},     // track whether to allow Back/Home; meta identifies the sitting

@@ -55,7 +55,7 @@ export default function Discussion() {
 
   useEffect(() => {
     load();
-    const poll = () => api.get('/discussion/members').then(r => setMembers(r.data.members || [])).catch(() => {});
+    const poll = () => api.get('/discussion/members', { silent: true }).then(r => setMembers(r.data.members || [])).catch(() => {});
     poll();
     const iv = setInterval(poll, 20000);
     return () => clearInterval(iv);

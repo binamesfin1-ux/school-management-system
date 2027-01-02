@@ -83,7 +83,7 @@ export default function ApplicantPortal() {
     const refresh = async () => {
       if (!active || document.visibilityState === 'hidden') return;
       try {
-        const res = await api.get('/applicant/application');
+        const res = await api.get('/applicant/application', { silent: true });
         if (active) setApp(res.data.application);
       } catch (err) {
         if (active && err.response?.status === 401) {

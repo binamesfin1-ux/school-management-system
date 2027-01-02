@@ -10,6 +10,7 @@
 const START_PATH = '/login';
 const EXAM_SESSION_PATH = '/student/exam-session';
 const PROBE_PATH = '/api/health';
+const SHELL_NAME = 'Exam Center';
 
 // Built-in hosted deployment. The browser client is on Vercel while the API
 // (auth, exams, uploads, proctoring) is on Render. A self-hosted school server
@@ -86,6 +87,7 @@ module.exports = {
   START_PATH,
   EXAM_SESSION_PATH,
   PROBE_PATH,
+  SHELL_NAME,
   DEFAULT_SERVER_URL,
   DEFAULT_API_URL,
   normalizeServerUrl,
