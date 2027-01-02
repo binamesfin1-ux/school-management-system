@@ -39,8 +39,8 @@ With electron-builder, `CSC_LINK` (path/base64 to the `.pfx`) and
 - [ ] The exam account is a local standard user, never an administrator.
 - [ ] The installer is per-machine; every student account uses the same
       executable.
-- [ ] `--setup` has the correct server URL (and exam key, if the server requires
-      it) and the health check passes.
+- [ ] The shell opens the hosted Vercel client by default; no `--setup` is
+      needed unless a self-hosted server URL or an exam gate key must be saved.
 - [ ] `--config` has the intended protected policy (kiosk, shortcuts, clipboard,
       camera, proxy), the admin password is stored in the school's password
       manager, and a known export copy is kept for rollback/other PCs.

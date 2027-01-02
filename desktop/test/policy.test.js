@@ -3,9 +3,12 @@ const assert = require('node:assert/strict');
 const {
   START_PATH,
   EXAM_SESSION_PATH,
+  DEFAULT_SERVER_URL,
+  DEFAULT_API_URL,
   normalizeServerUrl,
   originOf,
   isSameOrigin,
+  apiOriginFor,
   buildStartUrl,
   buildExamResumeUrl,
   buildProbeUrl
@@ -60,6 +63,17 @@ describe('entry points', () => {
     assert.equal(buildProbeUrl('https://exams.school.edu.et'), 'https://exams.school.edu.et/api/health');
     assert.equal(buildStartUrl('nonsense'), '');
     assert.equal(buildProbeUrl(''), '');
+  });
+
+  test('the built-in hosted client keeps the Vercel page origin and Render API origin', () => {
+    assert.equal(DEFAULT_SERVER_URL, 'https://school-management-system-beta-umber.vercel.app');
+    assert.equal(DEFAULT_API_URL, 'https://srms-kwm7.onrender.com');
+    assert.equal(apiOriginFor(DEFAULT_SERVER_URL), DEFAULT_API_URL);
+    assert.equal(apiOriginFor(`${DEFAULT_SERVER_URL}/`), DEFAULT_API_URL);
+    assert.equal(buildStartUrl(DEFAULT_SERVER_URL), `${DEFAULT_SERVER_URL}/login`);
+    assert.equal(buildProbeUrl(DEFAULT_SERVER_URL), `${DEFAULT_API_URL}/api/health`);
+    assert.equal(apiOriginFor('https://exams.school.edu.et'), 'https://exams.school.edu.et');
+    assert.equal(apiOriginFor('nonsense'), '');
   });
 
   test('originOf only reports real web origins', () => {

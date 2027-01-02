@@ -251,13 +251,16 @@ npm install
 EXAM_SHELL_URL=http://localhost:5173 npm start --prefix .
 ```
 
-Or start it without the env var and enter the server address on the first-run
-screen. The address and exam key are saved to
+Without an override the shell opens the hosted client at
+`https://school-management-system-beta-umber.vercel.app/` and sends its native
+API calls to the hosted Render backend at `https://srms-kwm7.onrender.com`.
+No first-run server configuration is needed. A self-hosted school server can
+still be entered on the `--setup` screen; the address and exam key are saved to
 `%APPDATA%/eduos-exam-shell/shell-config.json` (Electron's `userData` folder).
 
 | Variable | Meaning |
 |---|---|
-| `EXAM_SHELL_URL` | School server origin. Overrides the saved address and protected configuration; useful in development. |
+| `EXAM_SHELL_URL` | Client/server origin. Overrides the default Vercel client, saved address and protected configuration; useful in development. |
 | `EXAM_SHELL_KEY` | Exam gate key. Overrides the key entered on the setup screen; must match the server's `EXAM_SHELL_KEY`. |
 | `EXAM_SHELL_KIOSK=1` / `=0` | Force kiosk (fullscreen, no menu) on or off. Packaged builds default to on unless the protected configuration sets otherwise. |
 | `EXAM_SHELL_CAMERA=1` / `=0` | Force camera monitoring on or off, overriding the protected configuration. |
@@ -274,9 +277,12 @@ Reconfigure a machine with:
 "Exam Center.exe" --config   # protected exam/configuration policy
 ```
 
-The setup screen checks `<server>/api/health` before saving, so a typo is caught
-there instead of on the login screen. If the protected configuration sets a
-server address, change it through `--config` rather than `--setup`.
+The setup screen checks the API health endpoint before saving, so a typo is
+caught there instead of on the login screen. With the built-in hosted client,
+`--setup` only needs to be used to enter an exam gate key; the default address
+and health check already work without configuration. If the protected
+configuration sets a server address, change it through `--config` rather than
+`--setup`.
 
 ## Build
 

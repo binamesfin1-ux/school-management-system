@@ -29,6 +29,7 @@ const sampleConfig = () => normalizeConfig({
 test('defaults preserve the existing strict exam shell behaviour', () => {
   const defaults = normalizeConfig({});
   assert.deepEqual(defaults, JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
+  assert.equal(defaults.serverUrl, 'https://school-management-system-beta-umber.vercel.app');
   assert.equal(defaults.examWindow.kiosk, true);
   assert.equal(defaults.examWindow.blockCloseDuringExam, true);
   assert.equal(defaults.browser.blockShortcuts, true);

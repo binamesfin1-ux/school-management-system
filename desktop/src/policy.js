@@ -11,6 +11,13 @@ const START_PATH = '/login';
 const EXAM_SESSION_PATH = '/student/exam-session';
 const PROBE_PATH = '/api/health';
 
+// Built-in hosted deployment. The browser client is on Vercel while the API
+// (auth, exams, uploads, proctoring) is on Render. A self-hosted school server
+// serves both from one origin and overrides this through the setup screen or
+// protected configuration.
+const DEFAULT_SERVER_URL = 'https://school-management-system-beta-umber.vercel.app';
+const DEFAULT_API_URL = 'https://srms-kwm7.onrender.com';
+
 // A server address is an origin. Paths, queries, hashes and embedded
 // credentials are stripped so the shell can append its own routes and never
 // stores a password in the config file.
@@ -47,6 +54,14 @@ function isSameOrigin(candidate, base) {
   return !!a && a === b;
 }
 
+// Where the API lives for a given client origin. Only the built-in split
+// deployment separates the two; every other address is assumed to host both.
+function apiOriginFor(serverUrl) {
+  const origin = normalizeServerUrl(serverUrl);
+  if (!origin) return '';
+  return origin === DEFAULT_SERVER_URL ? DEFAULT_API_URL : origin;
+}
+
 function buildStartUrl(serverUrl) {
   const origin = normalizeServerUrl(serverUrl);
   return origin ? `${origin}${START_PATH}` : '';
@@ -63,7 +78,7 @@ function buildExamResumeUrl(serverUrl, examId) {
 }
 
 function buildProbeUrl(serverUrl) {
-  const origin = normalizeServerUrl(serverUrl);
+  const origin = apiOriginFor(serverUrl);
   return origin ? `${origin}${PROBE_PATH}` : '';
 }
 
@@ -71,9 +86,12 @@ module.exports = {
   START_PATH,
   EXAM_SESSION_PATH,
   PROBE_PATH,
+  DEFAULT_SERVER_URL,
+  DEFAULT_API_URL,
   normalizeServerUrl,
   originOf,
   isSameOrigin,
+  apiOriginFor,
   buildStartUrl,
   buildExamResumeUrl,
   buildProbeUrl

@@ -31,7 +31,8 @@ const {
   buildSignedHeaders, normalizeExamKey, isValidExamKey, normalizeDeviceId, newDeviceId
 } = require('./shellAuth');
 const {
-  normalizeServerUrl, originOf, isSameOrigin, buildStartUrl, buildExamResumeUrl, buildProbeUrl
+  DEFAULT_SERVER_URL, normalizeServerUrl, originOf, isSameOrigin, apiOriginFor,
+  buildStartUrl, buildExamResumeUrl, buildProbeUrl
 } = require('./policy');
 const {
   normalizeSittingMeta, makeSittingMarker, touchMarker, markExit, buildExitReport
@@ -261,7 +262,7 @@ function readServerUrl() {
   if (fromEnv) return fromEnv;
   const fromPolicy = normalizeServerUrl(policy().serverUrl);
   if (fromPolicy) return fromPolicy;
-  return normalizeServerUrl(readConfig().serverUrl);
+  return normalizeServerUrl(readConfig().serverUrl) || DEFAULT_SERVER_URL;
 }
 
 // The gate key is optional. When the server sets EXAM_SHELL_REQUIRED=1, the
@@ -430,7 +431,7 @@ async function reportPendingExit() {
   if (!marker) return;
   const token = decryptToken(marker.authToken);
   if (!token) return; // the page will report it once the owner signs in
-  const serverUrl = normalizeServerUrl(marker.serverUrl) || readServerUrl();
+  const serverUrl = apiOriginFor(marker.serverUrl) || apiOriginFor(readServerUrl());
   const payload = buildExitReport(marker);
   if (!serverUrl || !payload) return;
 
@@ -779,7 +780,7 @@ function startCameraMonitor(meta) {
   if (!meta || meta.proctorEnabled === false) return;
   const clean = normalizeSittingMeta(meta);
   const token = typeof meta.authToken === 'string' ? meta.authToken : '';
-  const serverUrl = readServerUrl();
+  const serverUrl = apiOriginFor(readServerUrl());
   if (!clean || !token || !serverUrl) return;
   // A missing/broken camera or model is reported once per sitting. Retrying it
   // on every page state change would only produce noise.
@@ -985,7 +986,7 @@ function configureSession() {
   // JavaScript never sees the key. Requests to any other origin are untouched.
   ses.webRequest.onBeforeSendHeaders({ urls: ['*://*/*'] }, (details, callback) => {
     const key = readExamKey();
-    const serverUrl = readServerUrl();
+    const serverUrl = apiOriginFor(readServerUrl());
     if (!key || !serverUrl) return callback({ requestHeaders: details.requestHeaders });
     try {
       const target = new URL(details.url);
@@ -1172,9 +1173,11 @@ function loadApp(serverUrl) {
   if (!mainWindow || !origin) return;
   const resumeUrl = resumeSitting ? buildExamResumeUrl(origin, resumeSitting.examId) : '';
   const target = resumeUrl || buildStartUrl(origin);
-  // Restore the cookie before the document asks /auth/me, otherwise the app
-  // would briefly see a signed-out session and redirect to /login.
-  primeResumeAuth(origin).finally(() => {
+  // Restore the cookie on the API origin before the document asks /auth/me,
+  // otherwise the app would briefly see a signed-out session and redirect to
+  // /login. Split deployments also restore the bearer token in localStorage via
+  // the preload bridge, so either auth path works.
+  primeResumeAuth(apiOriginFor(origin)).finally(() => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     mainWindow.loadURL(target).catch(() => {
       /* did-fail-load swaps in the offline page */

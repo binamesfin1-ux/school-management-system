@@ -10,7 +10,7 @@
 // be unit tested without downloading Electron.
 
 const crypto = require('node:crypto');
-const { normalizeServerUrl } = require('./policy');
+const { normalizeServerUrl, DEFAULT_SERVER_URL } = require('./policy');
 
 const CONFIG_FILE_NAME = 'exam-center.examconfig';
 const CONFIG_FORMAT = 'exam-center-config';
@@ -31,7 +31,7 @@ const AAD = Buffer.from(`${CONFIG_FORMAT}:v${CONFIG_VERSION}`, 'utf8');
 
 const DEFAULT_CONFIG = Object.freeze({
   version: CONFIG_VERSION,
-  serverUrl: '',
+  serverUrl: DEFAULT_SERVER_URL,
   examWindow: Object.freeze({
     kiosk: true,
     fullscreen: true,
@@ -112,7 +112,7 @@ function normalizeConfig(input) {
 
   return {
     version: CONFIG_VERSION,
-    serverUrl: normalizeServerUrl(source.serverUrl),
+    serverUrl: normalizeServerUrl(source.serverUrl) || DEFAULT_CONFIG.serverUrl,
     examWindow: {
       kiosk: bool(win.kiosk, DEFAULT_CONFIG.examWindow.kiosk),
       fullscreen: bool(win.fullscreen, DEFAULT_CONFIG.examWindow.fullscreen),
@@ -159,7 +159,7 @@ function validateConfig(input) {
   const source = input && typeof input === 'object' ? input : {};
 
   const rawServer = typeof source.serverUrl === 'string' ? source.serverUrl.trim() : '';
-  if (rawServer && !config.serverUrl) {
+  if (rawServer && !normalizeServerUrl(rawServer)) {
     errors.push('Server address must be a plain http(s) origin, for example https://exams.school.edu.et.');
   }
 

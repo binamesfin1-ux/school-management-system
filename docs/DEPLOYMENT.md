@@ -179,8 +179,11 @@ site). Test a restore before an exam term begins.
 ### 6. Desktop Exam Center rollout
 
 - Rebuild/reinstall from the signed installer in `desktop/dist`.
-- Run `--setup` on each lab PC with the HTTPS URL and the server's
-  `EXAM_SHELL_KEY`; verify the health check passes.
+- The shell uses the hosted Vercel client
+  `https://school-management-system-beta-umber.vercel.app/` and its hosted API
+  by default, so no server URL setup is needed. Run `--setup` only to enter the
+  server's `EXAM_SHELL_KEY` or to point at a self-hosted server; verify the
+  health check passes.
 - Configure `--config` with the admin password and camera/kiosk policy.
 - Follow `desktop/docs/deployment-checklist.md` (camera indicator light, power
   loss, offline, kiosk, multi-monitor, rollback) on the real lab PCs.
