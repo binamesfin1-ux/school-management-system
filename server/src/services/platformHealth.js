@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
 const { aiHealthCheck } = require('./ai');
-const { isSmtpConfigured, verifyMailer } = require('../utils/mailer');
+const { isEmailConfigured, emailProvider, verifyMailer } = require('../utils/mailer');
 const eventReminders = require('./eventReminders');
 const platformAlerts = require('./platformAlerts');
 
@@ -76,18 +76,20 @@ function checkStorage() {
 }
 
 async function checkEmail() {
-  if (!isSmtpConfigured()) {
-    return { status: 'not_configured', message: 'SMTP is not configured; email prints to the server console.', details: {} };
+  const provider = emailProvider();
+  if (!isEmailConfigured()) {
+    return { status: 'not_configured', message: 'No email provider is configured; email prints to the server console.', details: {} };
   }
   // Configured is NOT the same as working: round-trip the credentials. Bound it
-  // so a dead SMTP host cannot stall the whole health page.
+  // so a dead SMTP host or API cannot stall the whole health page.
+  const label = provider === 'smtp' ? 'SMTP' : provider === 'resend' ? 'Resend' : 'Brevo';
   const result = await Promise.race([
     verifyMailer().catch((err) => ({ ok: false, reason: err.message })),
-    new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: 'SMTP verification timed out' }), 4000))
+    new Promise((resolve) => setTimeout(() => resolve({ ok: false, reason: `${label} verification timed out` }), 8000))
   ]);
   return result.ok
-    ? { status: 'operational', message: 'SMTP credentials verified.', details: {} }
-    : { status: 'unavailable', message: `SMTP configured but not working: ${result.reason}`, details: {} };
+    ? { status: 'operational', message: `${label} credentials verified.`, details: { provider } }
+    : { status: 'unavailable', message: `${label} configured but not working: ${result.reason}`, details: { provider } };
 }
 
 function checkScheduler() {
@@ -157,6 +159,9 @@ async function integrationStatus() {
   } catch {
     ai = null;
   }
+  // Report the same probed status System Health uses rather than treating the
+  // mere presence of SMTP variables as working delivery.
+  const email = await checkEmail();
   return {
     ai: {
       provider,
@@ -167,7 +172,10 @@ async function integrationStatus() {
       message: ai?.message || ''
     },
     email: {
-      configured: isSmtpConfigured(),
+      configured: isEmailConfigured(),
+      provider: emailProvider() || null,
+      status: email.status,
+      message: email.message,
       from: process.env.MAIL_FROM || ''
     },
     database: { engine: 'mongodb' }

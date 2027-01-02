@@ -25,12 +25,15 @@ async function getResumeExamId(schoolId, studentId) {
 }
 
 function setTokenCookie(res, token) {
-  res.cookie('token', token, { ...authCookieOptions(), maxAge: 7 * 24 * 60 * 60 * 1000 });
+  res.cookie('token', token, {
+    ...authCookieOptions(process.env, res.req),
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
 }
 
 // Must mirror setTokenCookie exactly or the browser will not remove the cookie.
 function clearTokenCookie(res) {
-  res.clearCookie('token', authCookieOptions());
+  res.clearCookie('token', authCookieOptions(process.env, res.req));
 }
 
 // Where a staff account lands after signing in. The role is stored on the Admin

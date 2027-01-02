@@ -23,14 +23,17 @@ function bail(msg) {
 async function main() {
   if (!to) bail('Usage: npm run test-email -- you@example.com');
 
-  const useEthereal = !mailer.isSmtpConfigured() || process.env.SMTP_HOST === 'ethereal';
+  const provider = mailer.emailProvider();
+  const useEthereal = !provider || process.env.SMTP_HOST === 'ethereal';
   const appUrl = mailer.appUrl();
   console.log(`App URL used in links: ${appUrl}`);
 
   if (!useEthereal) {
     const check = await mailer.verifyMailer();
-    if (!check.ok) bail(`SMTP verification failed: ${check.reason}`);
-    console.log(`SMTP connection OK (${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587})`);
+    if (!check.ok) bail(`Email verification failed (${provider}): ${check.reason}`);
+    console.log(provider === 'smtp'
+      ? `SMTP connection OK (${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587})`
+      : `Email API verified (${provider})`);
     const res = await mailer.sendEmail({
       to,
       subject: 'EduOS test email',

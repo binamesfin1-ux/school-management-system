@@ -68,6 +68,7 @@ async function schoolSuspensionGate(req, res, next) {
 
 const app = express();
 const server = http.createServer(app);
+const blockedOriginsLogged = new Set();
 
 // Behind a local reverse proxy/tunnel (Caddy, nginx, Cloudflare Tunnel, ngrok)
 // req.ip must come from X-Forwarded-For so login rate limiting is per client
@@ -100,6 +101,14 @@ app.use(helmet({
 app.use(cors({
   origin(origin, cb) {
     if (!origin || allowedOrigins().includes(origin)) return cb(null, true);
+    // A rejected origin gets no CORS headers, so browsers report the request as
+    // blocked. Log it once per origin so a split deployment can be diagnosed
+    // from the server log instead of guessing at the browser console.
+    const key = String(origin);
+    if (!blockedOriginsLogged.has(key)) {
+      blockedOriginsLogged.add(key);
+      console.warn(`[cors] blocked origin ${key}. Add it to CORS_ORIGINS or FRONTEND_URL.`);
+    }
     return cb(null, false);
   },
   credentials: true

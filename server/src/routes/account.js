@@ -20,7 +20,10 @@ const USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/;
 // cookie with the same flags, or the browser keeps the stale one.
 function refreshCookie(res, payload) {
   const token = signToken(payload);
-  res.cookie('token', token, { ...authCookieOptions(), maxAge: 7 * 24 * 60 * 60 * 1000 });
+  res.cookie('token', token, {
+    ...authCookieOptions(process.env, res.req),
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
   return token;
 }
 

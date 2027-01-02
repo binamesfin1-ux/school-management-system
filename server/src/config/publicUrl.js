@@ -99,7 +99,25 @@ function fromFile() {
 function getPublicUrl() {
   return normalize(process.env.PUBLIC_URL) ||
     normalize(process.env.PUBLIC_BASE_URL) ||
+    normalize(process.env.FRONTEND_URL) ||
     fromFile();
+}
+
+// Explicit browser origins allowed to call the API. A split deployment keeps
+// the frontend on Vercel and the API on Render, so the frontend origin is not
+// the API's own origin. Accept one or more comma-separated values in
+// CORS_ORIGINS (and FRONTEND_URL as the single-origin shorthand).
+function configuredOrigins() {
+  const raw = [process.env.CORS_ORIGINS, process.env.CORS_ORIGIN, process.env.FRONTEND_URL]
+    .filter(Boolean)
+    .join(',');
+  return raw
+    .split(',')
+    .map((value) => normalize(value.trim()))
+    .filter(Boolean)
+    .map((value) => {
+      try { return new URL(value).origin; } catch { return value.replace(/\/+$/, ''); }
+    });
 }
 
 // Mirror the resolved URL into the specific env keys the app already reads, so
@@ -115,8 +133,10 @@ function applyPublicUrl() {
 
 function allowedOrigins() {
   const url = getPublicUrl();
-  const origins = [...DEV_ORIGINS, ...localNetworkOrigins(), ...tunnelOrigins()];
-  if (url) origins.push(url);
+  const origins = [...DEV_ORIGINS, ...localNetworkOrigins(), ...tunnelOrigins(), ...configuredOrigins()];
+  if (url) {
+    try { origins.push(new URL(url).origin); } catch { origins.push(url.replace(/\/+$/, '')); }
+  }
   return [...new Set(origins)];
 }
 

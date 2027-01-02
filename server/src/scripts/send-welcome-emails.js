@@ -4,7 +4,7 @@ applyPublicUrl();
 
 const mongoose = require('mongoose');
 const { Admin, Student, Parent, SuperAdmin, School } = require('../models');
-const { sendEmail, verifyMailer, isSmtpConfigured, appUrl } = require('../utils/mailer');
+const { sendEmail, verifyMailer, isEmailConfigured, appUrl } = require('../utils/mailer');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const args = new Set(process.argv.slice(2));
@@ -140,8 +140,8 @@ async function loadRecipients() {
 }
 
 async function main() {
-  if (shouldSend && !isSmtpConfigured()) {
-    bail('SMTP is not configured. Set SMTP_HOST, SMTP_USER and SMTP_PASS in server/.env first.');
+  if (shouldSend && !isEmailConfigured()) {
+    bail('Email is not configured. Set RESEND_API_KEY or BREVO_API_KEY, or SMTP_HOST/SMTP_USER/SMTP_PASS, in the server environment first.');
   }
 
   await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/srms', {
@@ -166,8 +166,8 @@ async function main() {
     return;
   }
 
-  const smtp = await verifyMailer();
-  if (!smtp.ok) bail(`SMTP verification failed: ${smtp.reason}`);
+  const check = await verifyMailer();
+  if (!check.ok) bail(`Email verification failed: ${check.reason}`);
 
   let sent = 0;
   let failed = 0;

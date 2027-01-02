@@ -8,7 +8,13 @@ const {
   resolveAiEncryptionSecret,
   resolveCardSigningSecret
 } = require('../src/config/secrets');
-const { resolveCookieSecure, authCookieOptions } = require('../src/config/cookies');
+const {
+  resolveCookieSecure,
+  resolveCookieSameSite,
+  isCrossOriginRequest,
+  authCookieOptions
+} = require('../src/config/cookies');
+const { allowedOrigins } = require('../src/config/publicUrl');
 
 const STRONG = 'a'.repeat(64);
 
@@ -80,4 +86,62 @@ test('auth cookies default to Secure in production and can be overridden explici
     authCookieOptions({ NODE_ENV: 'production', COOKIE_SECURE: 'false' }).secure,
     false
   );
+});
+
+test('cross-origin auth requests get SameSite=None Secure cookies so split deployments keep sessions', () => {
+  const crossReq = {
+    headers: {
+      origin: 'https://school.example.vercel.app',
+      host: 'school-api.onrender.com',
+      'x-forwarded-proto': 'https'
+    }
+  };
+  assert.equal(isCrossOriginRequest(crossReq), true);
+  assert.equal(resolveCookieSameSite({ NODE_ENV: 'production' }, crossReq), 'none');
+  assert.deepEqual(authCookieOptions({ NODE_ENV: 'production' }, crossReq), {
+    httpOnly: true,
+    sameSite: 'none',
+    secure: true,
+    path: '/'
+  });
+
+  const sameOriginReq = {
+    headers: {
+      origin: 'https://school.example.com',
+      host: 'school.example.com',
+      'x-forwarded-proto': 'https'
+    }
+  };
+  assert.equal(isCrossOriginRequest(sameOriginReq), false);
+  assert.equal(resolveCookieSameSite({ NODE_ENV: 'production' }, sameOriginReq), 'lax');
+  assert.equal(resolveCookieSameSite({ NODE_ENV: 'production', COOKIE_SAME_SITE: 'strict' }, crossReq), 'strict');
+
+  // Vite's dev proxy changes the port, not the site; keep Lax there.
+  const devProxyReq = {
+    headers: { origin: 'http://localhost:5173', host: 'localhost:8080' }
+  };
+  assert.equal(isCrossOriginRequest(devProxyReq), false);
+  assert.equal(resolveCookieSameSite({ NODE_ENV: 'development' }, devProxyReq), 'lax');
+});
+
+test('allowedOrigins includes explicit split-deployment frontend origins', () => {
+  const saved = {
+    CORS_ORIGINS: process.env.CORS_ORIGINS,
+    FRONTEND_URL: process.env.FRONTEND_URL,
+    PUBLIC_URL: process.env.PUBLIC_URL
+  };
+  try {
+    process.env.PUBLIC_URL = '';
+    process.env.FRONTEND_URL = 'https://frontend.example.vercel.app/';
+    process.env.CORS_ORIGINS = 'https://preview.example.vercel.app, https://other.example.com/';
+    const origins = allowedOrigins();
+    assert.ok(origins.includes('https://frontend.example.vercel.app'));
+    assert.ok(origins.includes('https://preview.example.vercel.app'));
+    assert.ok(origins.includes('https://other.example.com'));
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 });

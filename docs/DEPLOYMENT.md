@@ -38,6 +38,29 @@ Avoid Vercel, Netlify, Cloudflare Pages Functions or other serverless/edge
 platforms: this app needs WebSockets, persistent disk uploads, in-process
 timers and a single in-memory rate-limit/nonce store.
 
+### Split frontend + API (Vercel + Render)
+
+If the browser app is on Vercel and the API is on Render, configure the API
+service environment:
+
+```env
+# Exact browser origin(s) allowed to call the API. Comma-separated previews are supported.
+FRONTEND_URL=https://your-app.vercel.app
+CORS_ORIGINS=https://your-app.vercel.app,https://your-preview.vercel.app
+
+# Render blocks outbound SMTP ports (25, 465, 587), so Gmail SMTP cannot work there.
+# Use an HTTPS email API instead (MAIL_FROM must be a verified sender/domain):
+RESEND_API_KEY=re_...
+# or
+BREVO_API_KEY=xkeysib-...
+EMAIL_TRANSPORT=resend   # optional: resend | brevo | smtp
+```
+
+Auth cookies are automatically issued `SameSite=None; Secure` when the request
+comes from a different site, so sessions survive page refreshes across origins.
+The client also sends the bearer token as a fallback. Set `CORS_ORIGINS` to the
+exact Vercel URL shown in the browser's address bar.
+
 ## Production requirements
 
 ### 1. Build the client

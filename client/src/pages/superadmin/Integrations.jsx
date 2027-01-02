@@ -36,9 +36,13 @@ export default function Integrations() {
           />
           <Integration
             icon="bell" label="Email Delivery"
-            status={email.configured ? 'operational' : 'not_configured'}
-            rows={[['Configured', email.configured ? 'Yes' : 'No'], ['From address', email.from || '—']]}
-            note={email.configured ? 'SMTP credentials are set. Delivery is verified on the System Health page.' : 'No SMTP configured; mail is printed to the server console.'}
+            status={email.status || (email.configured ? 'operational' : 'not_configured')}
+            rows={[
+              ['Configured', email.configured ? 'Yes' : 'No'],
+              ['Provider', email.provider ? (email.provider === 'smtp' ? 'SMTP' : email.provider === 'resend' ? 'Resend API' : 'Brevo API') : '—'],
+              ['From address', email.from || '—']
+            ]}
+            note={email.message || (email.configured ? 'Email delivery is verified on the System Health page.' : 'No email provider configured; mail is printed to the server console.')}
           />
           <Integration
             icon="layers" label="Database"

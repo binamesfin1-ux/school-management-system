@@ -70,13 +70,13 @@ function signGateway(req) {
   );
 }
 
-function gatewayCookieOptions() {
-  return { ...authCookieOptions(), path: '/api/admin/exam-gateway' };
+function gatewayCookieOptions(req) {
+  return { ...authCookieOptions(process.env, req), path: '/api/admin/exam-gateway' };
 }
 
-function setGatewayCookie(res, token) {
+function setGatewayCookie(res, req, token) {
   res.cookie(COOKIE_NAME, token, {
-    ...gatewayCookieOptions(),
+    ...gatewayCookieOptions(req),
     maxAge: TTL_SECONDS * 1000
   });
 }
@@ -98,7 +98,7 @@ router.post('/unlock', requireAdmin, directorOnly, async (req, res) => {
       return res.status(401).json({ error: 'That password is not correct.' });
     }
     const token = signGateway(req);
-    setGatewayCookie(res, token);
+    setGatewayCookie(res, req, token);
     await logAudit({
       schoolId: req.session.school_id, actorType: 'admin', actorId: req.session.admin_id,
       action: 'exam_gateway_unlock', targetType: 'gateway', targetId: 'exam_gateway', details: {}
@@ -111,7 +111,7 @@ router.post('/unlock', requireAdmin, directorOnly, async (req, res) => {
 });
 
 router.post('/lock', requireAdmin, (req, res) => {
-  res.clearCookie(COOKIE_NAME, gatewayCookieOptions());
+  res.clearCookie(COOKIE_NAME, gatewayCookieOptions(req));
   res.json({ ok: true });
 });
 
